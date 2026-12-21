@@ -32,7 +32,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 ## Wind power
 
 - `gw` is the average of the day's steps, to 1 decimal. `level` is `low` under 5, `medium` from 5 to 11, `high` over 11.
-- `at_top` for a day is true when its rounded average reaches 17.9. Then show "18 GW or more".
+- `at_top` for a day is true when its rounded average reaches 17.9. Then show "18 GW or more". It is always false for an Early hint, because that is a number too.
 
 ## Work days
 
@@ -49,6 +49,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 - `level` is `gale`, `strong_gale` or `storm`. `agree` and `runs` are taken at `peak_time`. Show "`agree` of `runs` recent forecasts agree".
 - `runs` can be less than 4 near the end, because older forecasts stop sooner.
 - Show `note` once with the storm list.
+- Storms and calm spells that began before today keep their true start. They are left out once they ended before today. Both lists cover the whole forecast, so they can reach a few hours past the 10 days on the slider.
 
 ## Calm spells
 
@@ -63,7 +64,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 **Sentence.** The words are low `calm`, medium `breezy`, high `windy`.
 
 1. Start with today's power level. Look at the next six days in order.
-2. Find the first day that is higher than today where the day after it is higher than today too. Do the same for lower. A day with no day after it does not count.
+2. Find the first day that is higher than today where the day after it is higher than today too. Do the same for lower. If both happen, use the one that comes first. A day with no day after it does not count.
 3. If there is one, say "A windy start, calmer from Thursday." Use the word for today, then `windier` or `calmer`. Put "possibly" before that word when the day is an Early hint.
 4. If there is none, say "A windy week ahead." with the word for today.
 
@@ -89,6 +90,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 
 - `stale` is true when `built` is more than 18 hours ago. The run start is not used, because a run is already about 8 hours old when it is published and 20 hours old when the next one arrives.
 - `age_hours` counts from `built`.
+- Every error is `{"detail": "..."}` with a plain sentence that can be shown as it is.
 - An unknown site gives 404 with `{"detail": "We do not know that site."}`. No forecast at all gives 503 with `{"detail": "We have no forecast right now."}`.
 
 ## Ask

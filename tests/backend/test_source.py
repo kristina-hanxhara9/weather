@@ -84,6 +84,17 @@ def test_any_web_failure_uses_the_file_without_asking_again(web, answer):
     assert s.get()["run"] == DECEMBER
 
 
+def test_a_later_web_failure_keeps_the_newest_forecast(web):
+    web.answer = SAMPLE
+    clock = Clock()
+    s = source.ForecastSource("https://x", DATA / "sample-storm.json", clock)
+    assert s.get()["run"] == DECEMBER
+    web.answer = OSError("no internet")
+    clock.now += 600
+    assert s.get()["run"] == DECEMBER
+    assert web.visits == 2
+
+
 def test_a_newer_local_run_wins(web):
     web.answer = STORM
     assert (

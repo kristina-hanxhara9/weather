@@ -108,8 +108,11 @@ class ForecastSource:
             now = self.clock()
             if self.checked is None or now - self.checked >= KEEP_SECONDS:
                 self.checked = now
-                found = [f for f in (self.from_web(), self.from_file()) if f]
-                # max keeps the first one, the web, when both runs are the same.
+                # Keep what we have if it is still the newest. A failed download
+                # must never take people back to an older forecast.
+                choices = (self.from_web(), self.forecast, self.from_file())
+                found = [f for f in choices if f]
+                # max keeps the first one, the web, when the runs are the same.
                 self.forecast = max(found, key=lambda f: f["run"], default=None)
             elif self.forecast is None:
                 self.forecast = self.from_file()
