@@ -133,7 +133,7 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - "Which site is windiest" or "calmest" on a day gives `ask-windiest-site`. For an Early hint say "We cannot compare sites that far ahead." and "That day is too far ahead for an exact number."
 - A question about warnings is a storm question. The reason starts with "We do not show official warnings."
 - "Which sites are too windy" and "high winds anywhere" get the windiest site, as in `ask-windiest-site`, never the count of calm sites.
-- When a storm ends gives `ask-storm-end`, from the last step that reaches gale strength near any site, or near the site in the question. A day in the question does not change that. With none, say "No storms in sight" as usual.
+- When a storm ends gives `ask-storm-end`, from the last step that reaches gale strength near any site, or near the site in the question. A day in the question does not change that. It is always an Early hint, because it also says that no gale comes in all the days after. With none, say "No storms in sight" as usual.
 - Work or wind for a country, a region or "near me" gives `ask-region`.
 - Power for a site or a region gives `ask-uk-only`.
 - Storms with no day use the day with the strongest level, and the earliest if equal. The answer is that day's headline and the day. If a weaker gale comes on an earlier day, the reason ends with "Gales are possible from tomorrow." and the right day. With only one site, the reason starts "Wind could reach about 50 mph."
