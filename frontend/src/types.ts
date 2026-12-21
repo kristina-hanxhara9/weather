@@ -114,3 +114,26 @@ export interface Calm {
   run: string;
   spells: CalmSpell[];
 }
+
+/** POST /api/ask. The limit is in m/s. */
+export interface Question {
+  question: string;
+  limit: number;
+  unit: "mph" | "kmh";
+}
+
+export interface Answer {
+  understood: boolean;
+  topic: "power" | "work" | "storms" | "calm" | null;
+  /** Filled only for one listed site. */
+  place: { id: string; name: string } | null;
+  /** The day the answer is about, or the day a spell starts. */
+  date: string | null;
+  answer: string;
+  reason: string;
+  /** The numbers behind the sentence, with wind in m/s. The sentence already holds them in the right unit. */
+  values: Record<string, number>;
+  confidence: Confidence | null;
+  note: string | null;
+  suggestions: string[];
+}

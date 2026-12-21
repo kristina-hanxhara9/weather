@@ -5,7 +5,7 @@ import { Logo } from "./icons";
 
 export function Header({ unit, onUnit }: { unit: Unit; onUnit: (unit: Unit) => void }) {
   return (
-    <header className="flex items-center justify-between gap-4 py-4">
+    <header className="flex items-center justify-between gap-4 py-2.5 sm:py-4">
       <p className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
         <Logo />
         {APP_NAME}

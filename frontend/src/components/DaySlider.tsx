@@ -42,17 +42,18 @@ export function DaySlider({ days, index, onIndex }: Props) {
   return (
     <section
       aria-label="Choose a day"
-      className="sticky top-0 bottom-0 z-20 -mx-4 bg-white px-3 pt-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_0_24px_rgb(15_49_66/0.14)] sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:rounded-[28px] lg:p-5 lg:shadow-none"
+      data-day-bar
+      className="sticky top-0 bottom-0 z-20 -mx-4 bg-white px-3 pt-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] shadow-[0_0_24px_rgb(15_49_66/0.14)] sm:-mx-8 sm:px-8 sm:pt-3 sm:pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:static lg:mx-0 lg:rounded-[28px] lg:p-5 lg:shadow-none"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-1 lg:px-0">
-        <h2 className="text-[1.15rem] font-bold tracking-tight sm:text-2xl">
+        <h2 className="text-[1.1rem] leading-6 font-bold tracking-tight sm:text-2xl">
           {longDay(day.date)}
           {near && <span className="ml-2 hidden text-base font-medium text-soft sm:inline">{near}</span>}
         </h2>
-        <Confidence level={day.confidence} className="text-[0.95rem] sm:text-base" />
+        <Confidence level={day.confidence} className="text-[0.95rem] leading-6 sm:text-base" />
       </div>
 
-      <div className="relative mt-1.5 @container" style={{ "--days": days.length } as CSSProperties}>
+      <div className="relative mt-1 @container sm:mt-1.5" style={{ "--days": days.length } as CSSProperties}>
         <input
           type="range"
           className="days peer z-10 rounded-[14px]"
@@ -74,7 +75,7 @@ export function DaySlider({ days, index, onIndex }: Props) {
           }}
           onPointerCancel={() => (dragging.current = false)}
         />
-        <div className="relative flex h-14" aria-hidden="true">
+        <div className="relative flex h-11 sm:h-14" aria-hidden="true">
           <span
             className="glide absolute inset-y-0 left-0 rounded-[14px] bg-ink"
             style={{ width: `${100 / days.length}%`, transform: `translateX(${index * 100}%)` }}
@@ -98,11 +99,11 @@ export function DaySlider({ days, index, onIndex }: Props) {
       </div>
 
       <div
-        className="mt-1 flex gap-1 text-[0.72rem] sm:text-[0.85rem] leading-tight text-soft"
+        className="mt-0.5 flex gap-1 text-[0.72rem] leading-none sm:mt-1 sm:text-[0.85rem] sm:leading-tight text-soft"
         aria-hidden="true"
       >
         {groups(days).map((g, i) => (
-          <span key={i} className="min-w-0 pt-1 text-center" style={{ flex: `${g.length} 1 0` }}>
+          <span key={i} className="min-w-0 pt-0.5 text-center sm:pt-1" style={{ flex: `${g.length} 1 0` }}>
             <span
               className={`mb-1 block h-1 rounded-full ${
                 g.confidence === "good" ? "bg-breeze" : g.confidence === "rough" ? "bg-[#7fb9c9]" : "stripes"
