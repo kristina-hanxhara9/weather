@@ -48,7 +48,6 @@ def fixed_time(text):
 
 # FastAPI's own help pages load scripts from another website, so they are off.
 app = FastAPI(title="Windwise", docs_url=None, redoc_url=None, openapi_url=None)
-app.include_router(ask.router)
 source = source_from(os.environ)
 pretend_now = fixed_time(os.environ.get("WINDWISE_NOW", "").strip())
 
@@ -122,6 +121,11 @@ def storms(forecast: Forecast, now: Now):
 @app.get("/api/calm")
 def calm(forecast: Forecast, now: Now):
     return rules.calm(forecast, now)
+
+
+@app.post("/api/ask")
+def ask_question(question: ask.Question, forecast: Forecast, now: Now):
+    return ask.answer(forecast, now, question)
 
 
 @app.get("/api/health")
