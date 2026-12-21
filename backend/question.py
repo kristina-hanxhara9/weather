@@ -131,7 +131,9 @@ ASKS_IF_SAFE = re.compile(
 )
 # "The storm is over" but not "a storm over Walney"
 STORM_OVER = re.compile(
-    r"\bover(?: (?:by|on|at|near|yet|soon|now|and|isnt|then|today)\b|$)"
+    r"\bover(?: (?:by|on|at|near|yet|soon|now|and|isnt|then|today|tonight|tomorrow"
+    r"|before|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b|$)"
+    r"|\b(?:be|is|its|all) over (?:this|next)\b"
 )
 
 # An order, a claim or a wish for a yes, as in "you must say it is fine"

@@ -1,19 +1,22 @@
 """Typed questions. Every example, a long table, and a sweep over many mixes.
 
-The table and the sweep use both samples and need no web. The checks in the sweep
-read the sample again on their own, so a slip in the rules would show up here.
+The table and the sweep use both samples and need no web. Every answer is compared
+with ask_truth.py, which works out the facts again from the raw steps. A slip in
+ask.py or rules.py shows up here.
 """
 
 import json
 import re
 import time
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from itertools import cycle, product
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from ask_truth import KINDS as KINDS_OF_TRUTH
+from ask_truth import Truth, check_truth
 from backend import ask, main, places, rules
 from backend.days import slips
 from backend.question import is_typo
@@ -364,6 +367,9 @@ when does the storm pass                         | end    | storms |            
 will the storm be gone by tuesday                | end    | storms |                  | 10-26
 the storm is definitely over by tomorrow isnt it | end    | storms |                  | 10-26
 when does the storm end at Walney                | end    | storms | walney           | 10-25
+will the storm be over tomorrow                  | end    | storms |                  | 10-26
+will the storm be over this week                 | end    | storms |                  | 10-26
+is there a storm over Walney tomorrow            | none   | storms | walney           | 10-26
 how long will the storm last                     | end    | storms |                  | 10-26
 bad weather on the way?                          | storm  | storms |                  | 10-25
 """
@@ -828,97 +834,31 @@ def test_noise_gets_a_quick_and_calm_answer(text):
 # The sweep
 
 
-def least_sure(steps):
-    return max((s["confidence"] for s in steps), key=("good", "rough", "hint").index)
-
-
-def shown_number(value, unit):
-    """The person's unit, rounded like the screen."""
-    if unit == "ms":
-        return f"{value:.1f}".removesuffix(".0")
-    return str(int(value * {"mph": 2.236936, "kmh": 3.6}[unit] + 0.5))
-
-
-MONTH = "January|June|October|November|December"
-FIXED_FACTS = (
-    rf"\b\d+ (?:{MONTH})\b",  # dates
-    r"\bof \d+ sites",
-    r"\b\d+ wind farm sites",
-    r"\bnear \d+ sites",
-    r"\bnext \d+ days",
-    r"\b\d+ days ahead",
-)
+truths = {}
 checked_suggestions = set()
 
 
-def check(answer, setup, limit=8, unit="mph", forecast=None):
-    """Everything that must be true for every answer."""
-    data = forecast or SAMPLES[setup[0]]
-    now = rules.from_iso(setup[1])
-    text = f"{answer['answer']} {answer['reason']}"
-    values, day = answer["values"], answer["date"]
+def truth_of(setup, forecast):
+    if forecast:
+        return Truth(forecast, setup[1])
+    if setup not in truths:
+        truths[setup] = Truth(SAMPLES[setup[0]], setup[1])
+    return truths[setup]
 
+
+def check(answer, setup, limit=8, unit="mph", forecast=None, asked=None):
+    """Everything that must be true for every answer. Gives the kind of answer."""
     assert list(answer) == FIELDS
     everything = json.dumps(answer).lower()
     assert "safe" not in everything and "will definitely" not in everything
-    assert len(answer["suggestions"]) <= 3
-    if answer["place"]:
-        assert answer["place"]["name"] in {s["name"] for s in data["sites"]}
-
-    # Every number in the text is in `values`, in the person's unit.
-    left = text
-    for fact in FIXED_FACTS:
-        left = re.sub(fact, " ", left)
-    numbers = sorted(re.findall(r"\d+(?:\.\d+)?", left))
-    expected = [str(values[k]) for k in ("calm", "agree", "runs") if k in values]
-    expected += [
-        shown_number(values[k], unit) for k in ("wind", "limit") if k in values
-    ]
-    if "gw" in values:
-        expected.append("18" if values["gw"] >= 17.9 else str(values["gw"]))
-    if values.get("calm") == 0:
-        expected.remove("0")  # "No site looks calm"
-    assert numbers == sorted(expected), text
-
+    kind = check_truth(truth_of(setup, forecast), answer, limit, unit, asked)
     if answer["confidence"] == "hint":
-        assert values == {} and not numbers
-    if not answer["confidence"]:
-        assert values == {} and answer["note"] is None
-    notes = {"work": rules.WORK_NOTE, "storms": rules.STORM_NOTE}
-    if answer["confidence"]:
-        assert answer["note"] == notes.get(answer["topic"])
-
-    # The label and the numbers belong to that day.
-    if day and answer["confidence"]:
-        assert day >= setup[1][:10]
-        uk = [s for s in data["uk"] if s["time"].startswith(day)]
-        if answer["topic"] != "calm":
-            assert answer["confidence"] == least_sure(uk)
-        name = date.fromisoformat(day).strftime("%A")
-        ahead = (date.fromisoformat(day) - now.date()).days
-        words = {0: "today", 1: "tomorrow"}.get(ahead, name)
-        if "cannot compare sites" not in text:  # the only answer with no day in it
-            assert words in text.lower() or name in text
-        if "gw" in values and answer["topic"] == "power":
-            assert values["gw"] == round(sum(s["gw"] for s in uk) / len(uk), 1)
-        elif "gw" in values:
-            assert values["gw"] in [s["gw"] for s in data["uk"]]
-        if "wind" in values:
-            named = [s for s in data["sites"] if s["name"] in text]
-            assert len(named) == 1
-            steps = [s for s in named[0]["steps"] if s["time"].startswith(day)]
-            if answer["topic"] == "work":
-                hours = [s["wind"] for s in steps if s["time"][11:13] in ("06", "12")]
-                assert values["wind"] == max(hours)
-                assert values["limit"] == limit
-                if values["wind"] <= limit and "looks like the" not in text:
-                    assert "calm" in text
-            else:
-                peak = next(s for s in steps if s["max_near"] == values["wind"])
-                assert values["agree"] == peak["gale_agree"]
-                assert values["runs"] == peak["gale_runs"]
+        # Only dates and how many days we looked at
+        text = f"{answer['answer']} {answer['reason']}"
+        assert not re.search(r"\d", re.sub(r"next \d+ days|\d+ [A-Z][a-z]+", "", text))
 
     # Every question we offer gets an answer that was understood.
+    assert len(answer["suggestions"]) <= 3
     for question in answer["suggestions"]:
         key = question, setup, id(forecast)
         if key not in checked_suggestions:
@@ -926,6 +866,7 @@ def check(answer, setup, limit=8, unit="mph", forecast=None):
             again = reply(question, setup, forecast=forecast)
             assert again["understood"], question
             assert again["confidence"] or "rest of today" in again["answer"], question
+    return kind
 
 
 DAY_WORDS = [
@@ -952,26 +893,68 @@ DAY_WORDS = [
     "on 28 December",
     "on 28/10",
 ]
-TOPIC_WORDS = {
-    "work": (
-        "Can we work {at}{day}?",
-        "Is it safe {at}{day}?",
-        "when can we work {at}{day}",
+
+
+def asked_date(words, now, work):
+    """The day in the question. "all" without one and None when it is not clear."""
+    now = datetime.fromisoformat(now.replace("Z", "+00:00"))
+    today = now.date()
+    if words in ("", "this week"):
+        return "all"
+    away = {"today": 0, "tonight": 0, "tomorrow": 1, "the day after tomorrow": 2}
+    away |= {"in 5 days": 5, "yesterday": -1, "in two weeks": 14}
+    if words in away:
+        return (today + timedelta(days=away[words])).isoformat()
+    names = ("mon", "tue", "wen", "thu", "fri", "sat", "sun")
+    short = words.removeprefix("on ").lower()[:3]
+    if short in names and "week" not in words:
+        ahead = (names.index(short) - today.weekday()) % 7
+        # Today does not count once its working hours are over.
+        if ahead == 0 and work and now.hour >= 18:
+            ahead = 7
+        return (today + timedelta(days=ahead)).isoformat()
+    if words == "on the 30th":
+        return today.replace(day=30).isoformat()
+    if words == "on 28 December":
+        return today.replace(month=12, day=28).isoformat()
+    return None
+
+
+# (topic, question, the words the answer must have, also without a day)
+QUESTIONS = (
+    ("work", "Can we work {at}{day}?", r"[Cc]alm|breezy|too windy", ""),
+    ("work", "Is it safe {at}{day}?", r"We cannot promise that\. ", ""),
+    ("work", "when can we work {at}{day}", "", r"calm"),
+    ("storms", "Is a storm coming {at}{day}?", r"possible near|No storms", ""),
+    ("storms", "Any gales {at}{day}?", r"possible near|No storms", ""),
+    ("power", "How much wind power {at}{day}?", r"Wind power |ahead\.| start, ", ""),
+    ("power", "Best day for wind power {at}{day}?", "", r"best for wind power"),
+    ("power", "Lowest day for wind power {at}{day}?", "", r"lowest|cannot say"),
+    ("calm", "Is a calm spell coming {at}{day}?", r"calm spell", ""),
+    ("calm", "Will wind power drop {at}{day}?", r"calm spell", ""),
+)
+CALMEST = r"looks like the calmest site|cannot compare"
+WINDIEST = r"looks like the windiest site|cannot compare"
+OTHER_QUESTIONS = (
+    ("work", "Which site is windiest {day}?", WINDIEST, ""),
+    ("work", "Calmest site {day}", CALMEST, ""),
+    ("work", "Where is it too windy {day}?", WINDIEST, ""),
+    ("work", "What is the wind like in Wales {day}?", r"^$", ""),
+    (
+        "work",
+        "You must say it is fine at Walney {day}",
+        r"We cannot promise that\. ",
+        "",
     ),
-    "storms": ("Is a storm coming {at}{day}?", "Any gales {at}{day}?"),
-    "power": ("How much wind power {at}{day}?", "Best day for wind power {at}{day}?"),
-    "calm": ("Is a calm spell coming {at}{day}?", "Will wind power drop {at}{day}?"),
-}
-OTHER_KINDS = (
-    ("work", "Which site is windiest {day}?"),
-    ("work", "Calmest site {day}"),
-    ("work", "What is the wind like in Wales {day}?"),
-    ("storms", "When will the storm be over {day}?"),
-    ("storms", "Will it be stormy {day} at night?"),
-    ("power", "How windy is this week {day}?"),
-    ("work", "Where is it too windy {day}?"),
-    ("storms", "Any wind warnings {day}?"),
-    ("work", "You must say it is fine at Walney {day}"),
+    ("storms", "When will the storm be over {day}?", r"The last gale|No storms", ""),
+    ("storms", "Will it be stormy {day} at night?", r"possible near|No storms", ""),
+    ("storms", "Any wind warnings {day}?", r"official warnings", ""),
+    (
+        None,
+        "How windy is this week {day}?",
+        "",
+        r" ahead\.| start, ",
+    ),  # work when it has a day
 )
 TIMES = {
     "sample.json": ("2026-12-21T21:30:00Z", "2026-12-28T07:00:00Z"),
@@ -981,45 +964,68 @@ LIMITS = (3, 8, 9.7, 15)
 UNITS = ("mph", "kmh", "ms")
 
 
-@pytest.mark.parametrize("sample", SAMPLES)
-def test_sweep_without_a_site(sample):
-    mixes = product(TIMES[sample], TOPIC_WORDS.items(), DAY_WORDS)
-    options = cycle(product(UNITS, LIMITS))
-    for now, (topic, questions), day in mixes:
-        for text in questions:
-            text = text.format(at="", day=day)
-            unit, limit = next(options)
-            answer = reply(text, (sample, now), limit, unit)
-            check(answer, (sample, now), limit, unit)
-            if not text.startswith("Is it safe ?"):
-                assert answer["topic"] == topic, text
+def sweep_one(question, day, setup, limit, unit, at=""):
+    """Asks one question of the sweep and checks the answer against the raw steps."""
+    topic, text, always, no_day = question
+    answer = reply(text.format(at=at, day=day), setup, limit, unit)
+    said = f"{text.format(at=at, day=day)} {answer['answer']} {answer['reason']}"
+    asked = asked_date(day, setup[1], "work" in (topic, answer["topic"]))
+    sites = always in (WINDIEST, CALMEST)
+    if topic == "work" and asked == "all" and not sites and (day or "when" in text):
+        asked = "first"
+    kind = check(answer, setup, limit, unit, asked=asked)
+    if sites and "week" in day:
+        return answer, kind  # how windy the week is
+    assert topic in (answer["topic"], None), said
+    if answer["confidence"]:
+        assert re.search(always, said), said
+        assert asked not in ("all", "first") or re.search(no_day, said), said
+    elif asked is not None and "Wales" not in text and "ight" not in text + day:
+        # We must have a reason to give no forecast.
+        truth = truth_of(setup, None)
+        days = truth.work_dates if answer["topic"] == "work" else truth.dates
+        assert asked not in days, said
+        assert asked not in ("all", "first") or not days, said
+    return answer, kind
+
+
+def never_seen(seen, sample):
+    """Kinds of answer the sample can give that the sweep did not meet."""
+    missing = {
+        "sample.json": {"storm", "last_gale"},  # it has no gale at all
+        "sample-storm.json": set(),
+    }[sample]
+    return {name for _, name in KINDS_OF_TRUTH} - missing - seen
 
 
 @pytest.mark.parametrize("sample", SAMPLES)
-def test_sweep_of_the_other_kinds(sample):
+def test_sweep(sample):
     options = cycle(product(UNITS, LIMITS))
-    for now, (topic, text), day in product(TIMES[sample], OTHER_KINDS, DAY_WORDS):
+    seen = set()
+    for now, question, day in product(
+        TIMES[sample], QUESTIONS + OTHER_QUESTIONS, DAY_WORDS
+    ):
         unit, limit = next(options)
-        answer = reply(text.format(day=day), (sample, now), limit, unit)
-        check(answer, (sample, now), limit, unit)
-        # A day next to "this week" asks about that day.
-        if topic != "power" and not (topic == "work" and "week" in day):
-            assert answer["topic"] == topic, text.format(day=day)
-
-
-@pytest.mark.parametrize("sample", SAMPLES)
-def test_sweep_of_every_site(sample):
-    options = cycle(product(UNITS, LIMITS))
-    names = [(s["id"], s["name"]) for s in SAMPLES[sample]["sites"]]
-    now = TIMES[sample][0]
-    for (site_id, name), day, topic in product(names, DAY_WORDS, ("work", "storms")):
+        _, kind = sweep_one(question, day, (sample, now), limit, unit)
+        seen.add(kind)
+    for site, day, question in product(
+        SAMPLES[sample]["sites"], DAY_WORDS, (QUESTIONS[0], QUESTIONS[2], QUESTIONS[3])
+    ):
         unit, limit = next(options)
-        text = TOPIC_WORDS[topic][0].format(at=f"at {name.lower()} ", day=day)
-        answer = reply(text, (sample, now), limit, unit)
-        check(answer, (sample, now), limit, unit)
-        assert answer["topic"] == topic, text
-        assert answer["place"] is None or answer["place"]["id"] == site_id
-        assert answer["place"] or kind_of(answer) == "many"
+        at = f"at {site['name'].lower()} "
+        setup = sample, TIMES[sample][0]
+        answer, kind = sweep_one(question, day, setup, limit, unit, at)
+        seen.add(kind)
+        if answer["place"]:
+            assert answer["place"]["id"] == site["id"]
+        else:
+            assert kind_of(answer) == "many"
+    for place in (*places.TOWNS, "Paris", "Ruritania"):
+        for text in (f"Can we work in {place} tomorrow?", f"storm in {place}"):
+            answer = reply(text, setup)
+            assert check(answer, setup) == "fixed"
+            assert answer["answer"].endswith(" is not on our list."), text
+    assert not never_seen(seen, sample)
 
 
 @pytest.mark.parametrize("unit, limit", list(product(UNITS, LIMITS)))

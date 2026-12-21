@@ -612,15 +612,15 @@ class Answers:
         """The last step that reaches gale strength, or None without a gale."""
         sites = [site] if site else self.forecast["sites"]
         gales = [
-            (s["time"], s["confidence"], place["name"])
+            (s["time"], place["name"])
             for place in sites
             for s in self.still_ahead(place["steps"])
             if rules.storm_level(s["max_near"])
         ]
         if not gales:
             return None
-        last = max(time for time, _, _ in gales)
-        names = [name for time, _, name in gales if time == last]
+        last = max(time for time, _ in gales)
+        names = [name for time, name in gales if time == last]
         date = last[:10]
         near = names[0] if len(names) == 1 else f"{len(names)} sites"
         who = f"{site['name']} does not reach" if site else "no site reaches"
@@ -629,14 +629,13 @@ class Answers:
             reason = "Our forecast ends there, so it may go on for longer."
         if not site:
             reason = f"It is near {near}. {reason}"
-        on_day = [rules.steps_on(place["steps"], date) for place in sites]
         return self.answer(
             "storms",
             f"The last gale we see{f' near {near}' if site else ''} is {self.day(date)}.",
             reason,
             site=site,
             date=date,
-            confidence=rules.least_sure([s for day in on_day for s in day]),
+            confidence="hint",  # it is also about every day after that one
             note=rules.STORM_NOTE,
         )
 
