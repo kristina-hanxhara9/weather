@@ -6,6 +6,7 @@ described in data/api-examples/README.md.
 """
 
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 
 # Every threshold lives here.
 
@@ -53,6 +54,7 @@ STORM_WORDS = {"gale": "Gale", "strong_gale": "Strong gale", "storm": "Storm"}
 # Times
 
 
+@lru_cache(maxsize=256)  # a forecast has the same few times over and over
 def from_iso(text):
     return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
@@ -182,7 +184,10 @@ def work_over(date, now):
 
 def site_day(site, date, limit):
     steps = steps_on(site["steps"], date)
-    wind = max(s["wind"] for s in steps if hour_of(s) in WORK_HOURS)
+    # A day with a gap may have neither step. Then the strongest wind we do have
+    # decides, which can only make the day look windier.
+    working = [s for s in steps if hour_of(s) in WORK_HOURS] or steps
+    wind = max(s["wind"] for s in working)
     confidence = least_sure(steps)
     return {
         "date": date,

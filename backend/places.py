@@ -1,7 +1,8 @@
 """Places people ask about that are not wind farm sites.
 
 TOWNS holds main UK towns and ports with rough public coordinates. They are used
-only to find the closest site. ELSEWHERE holds names we know but cannot answer for.
+only to find the closest site. So are the middles of REGIONS. ELSEWHERE holds
+names we know but cannot answer for.
 """
 
 from math import asin, cos, radians, sin, sqrt
@@ -141,14 +142,56 @@ WHOLE_UK = (
     "gb",
 )
 
-# Regions, countries, and wind farms with a name close to one of ours.
+# Countries and regions, with a rough middle when one of our sites could be close
+REGIONS = {
+    "scotland": (56.5, -4.2),
+    "scottish": (56.5, -4.2),
+    "highlands": (57.5, -4.5),
+    "orkney": (59.0, -3.0),
+    "shetland": (60.3, -1.3),
+    "wales": (52.3, -3.7),
+    "welsh": (52.3, -3.7),
+    "england": (52.8, -1.5),
+    "ireland": (54.6, -6.7),
+    "northern ireland": (54.6, -6.7),
+    "isle of man": (54.2, -4.5),
+    "isle of wight": (50.7, -1.3),
+    "north sea": (55.0, 2.0),
+    "irish sea": (54.0, -4.5),
+    "english channel": (50.3, -0.5),
+    "the channel": (50.3, -0.5),
+    "midlands": (52.6, -1.5),
+    "yorkshire": (54.0, -1.2),
+    "cumbria": (54.6, -3.0),
+    "lancashire": (53.9, -2.6),
+    "northumberland": (55.2, -2.0),
+    "lincolnshire": (53.1, -0.2),
+    "norfolk": (52.7, 1.0),
+    "suffolk": (52.2, 1.0),
+    "essex": (51.8, 0.6),
+    "kent": (51.2, 0.7),
+    "sussex": (50.9, -0.1),
+    "devon": (50.7, -3.8),
+    "cornwall": (50.4, -4.9),
+    "the north": (54.8, -2.5),
+    "up north": (54.8, -2.5),
+    "the south": (51.0, -1.0),
+    "down south": (51.0, -1.0),
+    "belgium": None,
+    "denmark": None,
+    "europe": None,
+    "france": None,
+    "germany": None,
+    "holland": None,
+    "netherlands": None,
+    "norway": None,
+    "spain": None,
+    "sweden": None,
+}
+
+# Wind farms with a name close to one of ours, and other names of several words
 ELSEWHERE = (
     "awel y mor",
-    "belgium",
-    "cornwall",
-    "cumbria",
-    "denmark",
-    "devon",
     "dogger bank",
     "east anglia 2",
     "east anglia 3",
@@ -156,40 +199,9 @@ ELSEWHERE = (
     "east anglia one north",
     "east anglia three",
     "east anglia two",
-    "england",
-    "english channel",
-    "essex",
-    "europe",
-    "france",
-    "germany",
-    "highlands",
-    "holland",
-    "ireland",
-    "irish sea",
-    "isle of man",
-    "isle of wight",
-    "kent",
-    "lincolnshire",
-    "midlands",
     "moray firth",
     "moray west",
-    "netherlands",
     "new york",
-    "norfolk",
-    "north sea",
-    "northern ireland",
-    "northumberland",
-    "norway",
-    "orkney",
-    "scotland",
-    "scottish",
-    "shetland",
-    "spain",
-    "suffolk",
-    "sussex",
-    "wales",
-    "welsh",
-    "yorkshire",
 )
 
 
@@ -203,5 +215,5 @@ def distance_km(a, b):
     return 2 * EARTH_KM * asin(sqrt(half))
 
 
-def closest_site(town, sites):
-    return min(sites, key=lambda s: distance_km(TOWNS[town], (s["lat"], s["lon"])))
+def closest_site(point, sites):
+    return min(sites, key=lambda s: distance_km(point, (s["lat"], s["lon"])))
