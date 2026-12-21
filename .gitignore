@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.nc
+.claude/worktrees/
+.claude/settings.local.json
