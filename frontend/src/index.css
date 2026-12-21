@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "@fontsource-variable/gabarito";
+
+@theme {
+  --font-sans: "Gabarito Variable", ui-rounded, system-ui, sans-serif;
+  --color-ink: #0f3142;
+  --color-soft: #3c5866;
+  --color-line: #c4d8df;
+  --color-mist: #eaf4f6;
+  --color-land: #fdf8ea;
+  --color-calm: #1d7a5b;
+  --color-check: #f7b733;
+  --color-windy: #c33d2a;
+  --color-sun: #ffc53d;
+  --color-breeze: #0e7c9b;
+  --color-dusk: #2b3a5c;
+}
+
+/* The sky follows the chosen day. Registered colours let the browser blend from one sky to the next. */
+@property --sky-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a5dbea;
+}
+@property --sky-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dcf1f4;
+}
+@property --sky-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f6f8f0;
+}
+
+@layer base {
+  html {
+    font-size: 106.25%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-width: 320px;
+    background: #f6f8f0;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.45;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff;
+  }
+  h1:focus-visible,
+  h2:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  .sky {
+    background: linear-gradient(
+      176deg,
+      var(--sky-top) 0,
+      var(--sky-mid) min(46rem, 60%),
+      var(--sky-low) min(78rem, 92%)
+    );
+    transition:
+      --sky-top 0.7s,
+      --sky-mid 0.7s,
+      --sky-low 0.7s;
+  }
+  .sky[data-sky="low"] {
+    --sky-top: #bfe4ee;
+    --sky-mid: #fbeed2;
+    --sky-low: #fdf8ea;
+  }
+  .sky[data-sky="high"] {
+    --sky-top: #7fcbe0;
+    --sky-mid: #cbebef;
+    --sky-low: #f1f8f5;
+  }
+  .sky[data-sky="storm"] {
+    --sky-top: #a3b1cd;
+    --sky-mid: #cfd8e6;
+    --sky-low: #eef1f4;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .pill {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.4rem 1.15rem;
+    font-weight: 600;
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(
+      -55deg,
+      rgb(14 124 155 / 0.5) 0 3px,
+      rgb(14 124 155 / 0.14) 3px 8px
+    );
+  }
+
+  /* The day slider. The browser's own thumb is one day wide, so it always sits on a day. */
+  .days {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .days::-webkit-slider-runnable-track {
+    height: 100%;
+  }
+  .days::-webkit-slider-thumb {
+    appearance: none;
+    width: calc(100cqw / var(--days));
+    height: 100%;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    cursor: grab;
+  }
+  .days::-moz-range-track {
+    height: 100%;
+    background: none;
+  }
+  .days::-moz-range-thumb {
+    width: calc(100cqw / var(--days));
+    height: 100%;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    cursor: grab;
+  }
+
+  .limit {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+  .limit::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, var(--color-breeze) var(--fill), #cfe0e5 var(--fill));
+  }
+  .limit::-webkit-slider-thumb {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    margin-top: -11px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 0 1px 6px rgb(15 49 66 / 0.4);
+  }
+  .limit::-moz-range-track {
+    height: 10px;
+    border-radius: 9px;
+    background: linear-gradient(90deg, var(--color-breeze) var(--fill), #cfe0e5 var(--fill));
+  }
+  .limit::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: var(--color-ink);
+    box-shadow: 0 1px 6px rgb(15 49 66 / 0.4);
+  }
+
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: #fff;
+    color: var(--color-ink);
+  }
+  .sheet::backdrop {
+    background: rgb(15 49 66 / 0.5);
+  }
+  @media (min-width: 48rem) {
+    .sheet {
+      inset: 0;
+      width: 42rem;
+      max-height: 88dvh;
+      margin: auto;
+      border-radius: 32px;
+    }
+  }
+
+  /* Map edges melt into the sky when you zoom in. */
+  .soft-edges {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+      linear-gradient(transparent, #000 4%, #000 96%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin var(--turn, 8s) linear infinite;
+  }
+  .sheet[open] {
+    animation: rise 0.28s ease-out;
+  }
+  .waiting {
+    animation: waiting 1.6s ease-in-out infinite;
+  }
+  .glide {
+    transition: all 0.35s ease-out;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes waiting {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky {
+    transition: none;
+  }
+}
