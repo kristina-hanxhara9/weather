@@ -1,0 +1,18 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "neart-na-gaoithe",
+    "name": "Neart na Gaoithe"
+  },
+  "date": "2026-12-23",
+  "answer": "Neart na Gaoithe looks like the windiest site on Wednesday.",
+  "reason": "Wind is expected to reach about 32 mph. Your limit is 18 mph.",
+  "values": {
+    "wind": 14.3,
+    "limit": 8
+  },
+  "confidence": "good",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
+  "suggestions": []
+}

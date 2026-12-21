@@ -1,0 +1,18 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "whitelee",
+    "name": "Whitelee"
+  },
+  "date": "2026-10-25",
+  "answer": "We only look at working hours.",
+  "reason": "That means the morning and the middle of the day.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Can we work at Whitelee tomorrow?",
+    "Is a storm coming today?"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": null,
+  "date": null,
+  "answer": "We only answer for single sites.",
+  "reason": "We cover 13 wind farm sites around the UK.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Can we work at Whitelee tomorrow?",
+    "Where can we work tomorrow?"
+  ]
+}

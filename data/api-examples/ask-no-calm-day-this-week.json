@@ -1,0 +1,15 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "hornsea",
+    "name": "Hornsea"
+  },
+  "date": null,
+  "answer": "No day looks calm at Hornsea this week.",
+  "reason": "We looked at the next 7 days for your limit.",
+  "values": {},
+  "confidence": "hint",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
+  "suggestions": []
+}

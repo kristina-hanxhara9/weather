@@ -1,0 +1,15 @@
+{
+  "understood": true,
+  "topic": "storms",
+  "place": null,
+  "date": null,
+  "answer": "Please ask about one site and one day at a time.",
+  "reason": "Then we can give you a clear answer.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Is a storm coming on Saturday?",
+    "Is a storm coming on Sunday?"
+  ]
+}

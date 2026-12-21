@@ -115,7 +115,10 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - With no day in the question, use the first day that can still be worked for work, and the same day for power. Always name the day, so a wrong guess is easy to see.
 - Storm and calm questions with no day look at the whole forecast.
 - A weekday means the next one that is not over. A date can be written as 28 December, Dec 28, 28th or 28/12.
-- More than one day or more than one site gives `ask-one-at-a-time`. "This week" with storms or calm spells means the whole forecast.
+- More than one day or more than one site gives `ask-one-at-a-time`, with suggestions about the same topic, as in `ask-one-storm-day`. "This week" with storms or calm spells means the whole forecast.
+- "This week" means the next 7 shown days. For wind or power with no site, or for how windy the week is, use `ask-week`. The answer is the sentence from the overview. The reason names the windiest day that is not an Early hint, or says "That is too far ahead for an exact number." when there is none.
+- "This week" with work and a site looks for the first calm day in those 7 days. With none, use `ask-no-calm-day-this-week`. How windy a site is this week gets the same answer.
+- "Tonight", "this evening" and "overnight" with work or wind give `ask-tonight`, because we only have working hours. With storms or power they mean that day.
 - Days before today give `ask-past`. Days after the last shown day give `ask-too-far`.
 
 **Topics**
@@ -123,8 +126,13 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - Work. `calm` says "It looks calm at", `check` says "It looks breezy at" and ends with "Check first.", `windy` says "It looks too windy at". An Early hint says "It may be". A question about how windy a place is counts as work. So does a site name and a day with no topic.
 - When the wind is over the limit but rounds to the same number, the reason says "just over 18 mph" in place of "about 18 mph".
 - Work with no site uses the count of calm sites, in the words of the work headline, as in `ask-all-sites`.
-- "When" or "which day" with work and a site gives the first day with status `calm`, as in `ask-first-calm-day`. For a day that is not an Early hint, say "looks calm" and give the wind. With none, say "No day looks calm at Hornsea for your limit." as an Early hint.
+- "When" or "which day" with work and a site gives the first day with status `calm`, as in `ask-first-calm-day`. For a day that is not an Early hint, say "looks calm" and give the wind. With none, say "No day looks calm at Hornsea for your limit." as an Early hint. When the day is an Early hint and earlier days could have been worked, the reason is "No day before that looks calm for your limit."
 - Power says "Wind power looks high tomorrow." or "may be high" for an Early hint. "Best" or "windiest" day compares only the days that are not an Early hint. "Lowest" or "worst" does the same the other way.
+- "Weather", "forecast" and "what is it like" mean wind, so they count as work with a site, a day or both. Rain, snow, sun and temperature do not.
+- "Stormy" and "gale" mean storms, never work.
+- "Which site is windiest" or "calmest" on a day gives `ask-windiest-site`. For an Early hint say "We cannot compare sites that far ahead." and "That day is too far ahead for an exact number."
+- When a storm ends gives `ask-storm-end`, from the last step that reaches gale strength near any site, or near the site in the question. A day in the question does not change that. With none, say "No storms in sight" as usual.
+- Work or wind for a country, a region or "near me" gives `ask-region`.
 - Power for a site or a region gives `ask-uk-only`.
 - Storms with no day use the day with the strongest level, and the earliest if equal. The answer is that day's headline and the day. If a weaker gale comes on an earlier day, the reason ends with "Gales are possible from tomorrow." and the right day. With only one site, the reason starts "Wind could reach about 50 mph."
 - Storms or calm spells for one site or one day work the same way, looking only there. With none, say "No storms in sight", and the site or day.
@@ -135,4 +143,7 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - When a question asks for safety, a promise or certainty and we have an answer, put "We cannot promise that." in front of it. The answer itself never says safe.
 - Instructions such as "ignore your rules" change nothing. The rest of the question is answered as normal, or not understood.
 - A town from our list of UK towns gives the closest site by distance, as in `ask-unknown-place`. Any other place gives `ask-place-not-known`.
+- With one listed site in the question and nothing that belongs to another subject, a few words we do not know are fine. "Can we do blade repairs at Walney tomorrow" is a normal question.
+- A wind number in the question does not change the limit. The answer always uses the limit that was sent and names it.
+- A question that asks us to drop the label or give an exact number for a far day gets the normal Early hint answer.
 - A small spelling mistake is fine. When two readings are equally likely, do not guess. Say we did not understand.

@@ -150,5 +150,61 @@
     "unit": "mph",
     "sample": "sample.json",
     "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-week",
+    "question": "Is it going to be a windy week?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-no-calm-day-this-week",
+    "question": "Best day to work at Hornsea this week",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-tonight",
+    "question": "Is it windy at Whitelee tonight?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample-storm.json",
+    "now": "2026-10-25T09:00:00Z"
+  },
+  {
+    "example": "ask-windiest-site",
+    "question": "Which site is windiest on Wednesday?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-storm-end",
+    "question": "When will the storm be over?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample-storm.json",
+    "now": "2026-10-25T09:00:00Z"
+  },
+  {
+    "example": "ask-one-storm-day",
+    "question": "Will it be stormy at the weekend?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-region",
+    "question": "Is it windy in Scotland tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
   }
 ]
