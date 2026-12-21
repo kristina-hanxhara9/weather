@@ -63,7 +63,6 @@ const WORK_WORDS: Json = {
   check: ["It looks breezy at", " Check first."],
   windy: ["It looks too windy at", ""],
 };
-const PROMISE = "We cannot promise that. ";
 
 /** The two sentences for one site on a day with a number, in the words of the contract. */
 function workWords(name: string, wind: number, when: string, limit: number, unit: Unit) {
@@ -80,22 +79,22 @@ function workWords(name: string, wind: number, when: string, limit: number, unit
 /** The answer files are made for 8 m/s and mph. This puts the same data into another limit and unit. */
 function answerWith(answer: Json, sites: Json[], limit: number, unit: Unit) {
   const { place, date, values } = answer;
-  if (answer.topic !== "work" || values.wind === undefined) {
-    if (values.wind !== undefined)
-      answer.reason = answer.reason.replace(/about \d+ mph/, `about ${speed(values.wind, unit)}`);
-  } else if (place) {
-    const when = answer.answer.match(/(tomorrow|on \w+)\./)[1];
-    const promise = answer.answer.startsWith(PROMISE) ? PROMISE : "";
+  const [, promise, when] =
+    answer.answer.match(/^(We cannot promise that\. )?It looks .* (tomorrow|on \w+)\./) ?? [];
+  if (place && when && values.wind !== undefined) {
     Object.assign(answer, workWords(place.name, values.wind, when, limit, unit));
-    answer.answer = promise + answer.answer;
-  } else {
-    const calm = sites.filter((s) => s.days.find((d: Json) => d.date === date).status === "calm").length;
-    const count = `${calm || "No"} ${calm ? `of ${sites.length} sites` : "site"}`;
-    answer.answer = `${count} ${calm > 1 ? "look" : "looks"} calm tomorrow.`;
+    answer.answer = (promise ?? "") + answer.answer;
+  } else if (values.wind !== undefined) {
     answer.reason = answer.reason
       .replace(/about \d+ mph/, `about ${speed(values.wind, unit)}`)
-      .replace(/is \d+ mph/, `is ${speed(limit, unit)}`);
-    answer.values = { ...values, calm, limit };
+      .replace(/limit is \d+ mph/, `limit is ${speed(limit, unit)}`);
+    if (values.limit !== undefined) answer.values = { ...values, limit };
+  }
+  if (values.calm !== undefined) {
+    const calm = sites.filter((s) => s.days.find((d: Json) => d.date === date).status === "calm").length;
+    const count = calm ? `${calm} of ${sites.length} sites` : "No site";
+    answer.answer = `${count} ${calm > 1 ? "look" : "looks"} calm tomorrow.`;
+    answer.values = { ...answer.values, calm };
   }
   // The screens keep a number and its unit together with a special space. The contract uses a plain one.
   answer.reason = answer.reason.replaceAll("\u00a0", " ");

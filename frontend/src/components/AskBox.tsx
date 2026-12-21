@@ -104,14 +104,19 @@ export function AskBox({ ask, days, sites, onShowDay, onOpenSite }: Props) {
       {suggestions.length === 0 && (
         <ul
           aria-label="Questions to try"
-          className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+          className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pt-2.5 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
         >
           {EXAMPLES.map((question) => (
-            <li key={question} className="snap-start">
+            <li key={question} className="flex max-w-[calc(100vw-5rem)] shrink-0 snap-start sm:max-w-none">
               <button
                 type="button"
                 onClick={() => ask.ask(question)}
-                className="min-h-11 rounded-full bg-white/55 px-4 text-base font-medium whitespace-nowrap hover:bg-white"
+                // The browser leaves a half seen example where it is. A tap must not move the row, only the keyboard.
+                onFocus={({ currentTarget: chip }) => {
+                  if (chip.matches(":focus-visible"))
+                    chip.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}
+                className="min-h-11 rounded-[24px] bg-white/55 px-3.5 py-1 text-left text-[0.93rem] leading-snug font-medium hover:bg-white sm:px-4 sm:text-base sm:whitespace-nowrap"
               >
                 {question}
               </button>

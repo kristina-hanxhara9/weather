@@ -12,6 +12,8 @@ import { WindLines } from "./WindLines";
 const land = outline as GeoJSON.FeatureCollection<GeoJSON.MultiPolygon, { part: "uk" | "ireland" }>;
 const LAND_FILL = { uk: "#fdf8ea", ireland: "#eff3e6" };
 const DOT = 44;
+/** From the middle of a dot to the outside of its focus ring. */
+const RING = DOT / 2 + 6;
 
 function hasWebGL(): boolean {
   try {
@@ -124,17 +126,33 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
     const p = placed[i]!;
     return p.x > 6 && p.y > -8 && p.x < size.width - 6 && p.y < size.height + 8;
   };
-  // A dot outside a zoomed map waits unseen at its edge. It can still take focus, and the page gets no wider.
+  // A dot outside a zoomed map waits unseen at its edge, so the page gets no wider. Focus brings it back.
   const held = (i: number) => ({
     x: Math.max(DOT / 2, Math.min(size.width - DOT / 2, placed[i]!.x)),
     y: Math.max(0, Math.min(size.height, placed[i]!.y)),
   });
-  const move = (to: number) => {
-    const next = (to + ordered.length) % ordered.length;
-    setStop(next);
-    buttons.current[next]?.focus({ preventScroll: true });
-    if (map && !inside(next)) map.panTo(ordered[next]!.lon, ordered[next]!.lat);
+  const controls = useRef<HTMLDivElement>(null);
+  /** True when the dot and its focus ring have a free place, clear of the page edge and the map buttons. */
+  const clear = (i: number) => {
+    const { x, y } = placed[i]!;
+    const { offsetWidth, offsetHeight } = controls.current!;
+    const underButtons = x < offsetWidth + RING && y < offsetHeight + RING;
+    return inside(i) && x > 14 && x < size.width - 14 && !underButtons;
   };
+  // However focus gets to a dot, the dot must be in sight. First the map moves to it, then the page.
+  const reveal = (i: number, button: HTMLButtonElement) => {
+    setStop(i);
+    // A mouse click also gives focus. The map must not slide away under the mouse.
+    if (inside(i) && !button.matches(":focus-visible")) return;
+    const scroll = () =>
+      requestAnimationFrame(() => {
+        if (document.activeElement === button) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+    if (map && !clear(i)) map.panTo(ordered[i]!.lon, ordered[i]!.lat, scroll);
+    else scroll();
+  };
+  const move = (to: number) =>
+    buttons.current[(to + ordered.length) % ordered.length]?.focus({ preventScroll: true });
 
   return (
     <div className="relative">
@@ -210,7 +228,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
                   tabIndex={i === Math.min(stop, ordered.length - 1) ? 0 : -1}
                   aria-haspopup="dialog"
                   aria-label={`${site.name}. ${words.filter(Boolean).join(". ")}`}
-                  onFocus={() => setStop(i)}
+                  onFocus={(e) => reveal(i, e.currentTarget)}
                   onClick={() => onSite(site.id)}
                   onKeyDown={(e) => {
                     const step = {
@@ -225,7 +243,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
                     e.preventDefault();
                     move(step);
                   }}
-                  className={`group pointer-events-auto absolute top-0 left-0 grid size-11 place-items-center rounded-full hover:z-10 focus-visible:z-10 ${inside(i) ? "" : "pointer-events-none! opacity-0"}`}
+                  className={`group pointer-events-auto absolute top-0 left-0 grid size-11 place-items-center rounded-full hover:z-10 focus-visible:z-10 ${inside(i) ? "" : "pointer-events-none! opacity-0 focus:opacity-100"}`}
                   style={{ transform: `translate(${p.x - DOT / 2}px, ${p.y - DOT / 2}px)` }}
                 >
                   <span
@@ -249,7 +267,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
           </div>
         )}
 
-        <div className="absolute top-0 left-0 flex flex-col gap-2">
+        <div ref={controls} className="absolute top-0 left-0 flex flex-col gap-2">
           {map && (
             <>
               <MapButton label="Zoom in" onClick={map.zoomIn}>
