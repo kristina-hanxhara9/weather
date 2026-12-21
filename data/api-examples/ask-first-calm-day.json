@@ -1,0 +1,15 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "hornsea",
+    "name": "Hornsea"
+  },
+  "date": "2026-12-30",
+  "answer": "The first day that may be calm at Hornsea is Wednesday 30 December.",
+  "reason": "That day is too far ahead for an exact number.",
+  "values": {},
+  "confidence": "hint",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
+  "suggestions": []
+}

@@ -1,0 +1,18 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "whitelee",
+    "name": "Whitelee"
+  },
+  "date": "2026-12-22",
+  "answer": "We cannot promise that. It looks calm at Whitelee tomorrow.",
+  "reason": "Wind is expected to reach about 8 mph. Your limit is 18 mph.",
+  "values": {
+    "wind": 3.6,
+    "limit": 8
+  },
+  "confidence": "good",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
+  "suggestions": []
+}

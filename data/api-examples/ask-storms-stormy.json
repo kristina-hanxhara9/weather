@@ -1,0 +1,16 @@
+{
+  "understood": true,
+  "topic": "storms",
+  "place": null,
+  "date": "2026-10-25",
+  "answer": "Strong gale possible near 4 sites today.",
+  "reason": "The strongest is near Walney at about 50 mph. 4 of 4 recent forecasts agree.",
+  "values": {
+    "wind": 22.3,
+    "agree": 4,
+    "runs": 4
+  },
+  "confidence": "good",
+  "note": "These are averages over a large area. Real gusts will be higher.",
+  "suggestions": []
+}

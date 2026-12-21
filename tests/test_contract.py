@@ -135,4 +135,18 @@ def test_calm_spells_stay_under_the_limit(suffix, sample):
 
 def test_nothing_says_safe():
     for path in EXAMPLES:
+        if path.stem == "ask-questions":  # what people type, not what we say
+            continue
         assert "safe" not in path.read_text(encoding="utf-8").lower()
+
+
+def test_every_ask_example_has_a_question_and_the_same_fields():
+    names = [q["example"] for q in example("ask-questions")]
+    files = {p.stem for p in EXAMPLES if p.stem.startswith("ask-")} - {"ask-questions"}
+    assert len(names) == len(files) and set(names) == files
+    fields = set(example("ask-work"))
+    for name in names:
+        answer = example(name)
+        assert set(answer) == fields and len(fields) == 10
+        assert answer["confidence"] or not answer["values"]
+        assert len(answer["suggestions"]) <= 3

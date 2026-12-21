@@ -1,0 +1,154 @@
+[
+  {
+    "example": "ask-work",
+    "question": "Can we work at Hornsea on Thursday?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-early-hint",
+    "question": "Can we work at Hornsea on 28 December?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-all-sites",
+    "question": "Where can we work tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-first-calm-day",
+    "question": "When can we work at Hornsea?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-promise",
+    "question": "Is it definitely safe at Whitelee tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-today-over",
+    "question": "Can we work at Hornsea today?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-power",
+    "question": "How much wind power will the UK make tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-best-day",
+    "question": "Which day is best for wind power?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-uk-only",
+    "question": "How much power will Hornsea make tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-storms",
+    "question": "Is a storm coming?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-storms-stormy",
+    "question": "Is a storm coming?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample-storm.json",
+    "now": "2026-10-25T09:00:00Z"
+  },
+  {
+    "example": "ask-calm",
+    "question": "When will wind power drop?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-calm-stormy",
+    "question": "When will wind power drop?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample-storm.json",
+    "now": "2026-10-25T09:00:00Z"
+  },
+  {
+    "example": "ask-unknown-place",
+    "question": "Can we work at Inverness tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-place-not-known",
+    "question": "Can we work at Atlantis tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-too-far",
+    "question": "How much wind power on 20 January?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-past",
+    "question": "How much wind power did we make yesterday?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-one-at-a-time",
+    "question": "Can we work at Hornsea or Walney this weekend?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-not-understood",
+    "question": "What is the best pizza?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  }
+]

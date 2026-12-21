@@ -1,0 +1,17 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "hornsea",
+    "name": "Hornsea"
+  },
+  "date": "2026-12-21",
+  "answer": "Working hours are over for today.",
+  "reason": "Ask about tomorrow to see what comes next.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Can we work at Hornsea tomorrow?"
+  ]
+}

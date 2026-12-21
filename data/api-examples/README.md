@@ -11,12 +11,12 @@ One example answer for every route. Only the main session changes these files.
 | `storms.json` | `GET /api/storms` | `sample.json` | same |
 | `calm.json` | `GET /api/calm` | `sample.json` | same |
 | `health.json` | `GET /api/health` | `sample.json` | same |
-| `ask-*.json` | `POST /api/ask`, questions listed below | `sample.json` | same |
+| `ask-*.json` | `POST /api/ask` | see `ask-questions.json` | same |
 | `overview-stormy.json`, `storms-stormy.json`, `calm-stormy.json` | same routes | `sample-storm.json` | 2026-10-25 09:00 |
 
 Both samples are real Aurora forecasts. `sample.json` is a copy of the file built on 21 December 2026. `sample-storm.json` comes from the 25 October 2026 run. Its `built` time is a stand in, 8.5 hours after the run started, because it was made later.
 
-With the same sample and the same time now, the backend must return exactly what the example shows. For Ask, that applies to the questions listed below.
+With the same sample and the same time now, the backend must return exactly what the example shows.
 
 Averages are `round(sum(values) / len(values), 1)` in Python. Every level is decided from the rounded number that is shown.
 
@@ -96,26 +96,43 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 
 ## Ask
 
-The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`, `kmh` or `ms`, and `mph` is used when it is missing.
+The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`, `kmh` or `ms`, and `mph` is used when it is missing. `ask-questions.json` lists the question, limit, unit, sample and time now behind every `ask-*.json` example. The backend must return each one exactly.
 
-| Example | Question |
-|---|---|
-| `ask-work.json` | Can we work at Hornsea on Thursday? |
-| `ask-early-hint.json` | Can we work at Hornsea on 28 December? |
-| `ask-power.json` | How much wind power will the UK make tomorrow? |
-| `ask-storms.json` | Is a storm coming? |
-| `ask-calm.json` | When will wind power drop? |
-| `ask-unknown-place.json` | Can we work at Inverness tomorrow? |
-| `ask-too-far.json` | How much wind power on 20 January? |
-| `ask-not-understood.json` | What is the best pizza? |
+**The answer**
 
-- Always the same ten fields. `answer`, `reason` in one line, and `confidence` are the three parts a person sees.
-- `values` holds the numbers behind the sentence exactly as they are in the data or the day average, with wind in m/s. The sentence shows wind in whole mph or km/h. `values` is empty for an Early hint.
-- `topic` is `power`, `work`, `storms`, `calm` or `null`. `place` and `date` are filled only when the answer is about one listed site or starts on one day.
-- `confidence` is `null` when there is no forecast behind the answer.
-- `note` is the work line for a work answer and the gust line for a storm answer. Otherwise it is `null`.
-- When `understood` is false there are three `suggestions` to tap.
-- For a work day, `calm` says "It looks calm at", `check` says "It looks breezy at" and ends with "Check first.", `windy` says "It looks too windy at". An Early hint says "It may be" in place of "It looks".
-- A storm answer that covers all 10 days uses the least sure label, which is Early hint.
-- Add the date to the weekday when the day is 7 or more days away.
-- The closest site is worked out by distance, from a short list of UK towns kept in `backend/ask.py`. If the place is not in that list either, say it is not on our list and offer three example questions. Do not name a closest site.
+- Always the same ten fields. `answer`, `reason` and `confidence` are the three parts a person sees.
+- `values` holds the numbers behind the sentence exactly as they are in the data or the day average, with wind in m/s. It is empty for an Early hint and when no forecast is behind the answer.
+- `topic` is `power`, `work`, `storms`, `calm` or `null`. `place` is filled only for one listed site. `date` is the day the answer is about, or the day a spell starts.
+- `confidence` is `null` when there is no forecast behind the answer. An answer that covers all 10 days and finds nothing is an Early hint.
+- `note` is the work line for a work answer and the gust line for a storm answer, when a forecast is behind it. Otherwise it is `null`.
+- `suggestions` has three questions when we did not understand or do not know the place, and one or two when we can point to a better question. Every suggestion must itself get a real answer.
+- Never repeat the person's own words back, except a site or town name from our lists.
+- No forecast gives 503, as on the other routes.
+
+**Days**
+
+- Say "today", "tomorrow", "on Thursday", or "on Monday 28 December" when it is 7 or more days away or when the question said "next".
+- With no day in the question, use the first day that can still be worked for work, and the same day for power. Always name the day, so a wrong guess is easy to see.
+- Storm and calm questions with no day look at the whole forecast.
+- A weekday means the next one that is not over. A date can be written as 28 December, Dec 28, 28th or 28/12.
+- More than one day or more than one site gives `ask-one-at-a-time`. "This week" with storms or calm spells means the whole forecast.
+- Days before today give `ask-past`. Days after the last shown day give `ask-too-far`.
+
+**Topics**
+
+- Work. `calm` says "It looks calm at", `check` says "It looks breezy at" and ends with "Check first.", `windy` says "It looks too windy at". An Early hint says "It may be". A question about how windy a place is counts as work. So does a site name and a day with no topic.
+- When the wind is over the limit but rounds to the same number, the reason says "just over 18 mph" in place of "about 18 mph".
+- Work with no site uses the count of calm sites, in the words of the work headline, as in `ask-all-sites`.
+- "When" or "which day" with work and a site gives the first day with status `calm`, as in `ask-first-calm-day`. For a day that is not an Early hint, say "looks calm" and give the wind. With none, say "No day looks calm at Hornsea for your limit." as an Early hint.
+- Power says "Wind power looks high tomorrow." or "may be high" for an Early hint. "Best" or "windiest" day compares only the days that are not an Early hint. "Lowest" or "worst" does the same the other way.
+- Power for a site or a region gives `ask-uk-only`.
+- Storms with no day use the day with the strongest level, and the earliest if equal. The answer is that day's headline and the day. If a weaker gale comes on an earlier day, the reason ends with "Gales are possible from tomorrow." and the right day. With only one site, the reason starts "Wind could reach about 50 mph."
+- Storms or calm spells for one site or one day work the same way, looking only there. With none, say "No storms in sight", and the site or day.
+- Calm says "A calm spell is possible" or "A cold and calm spell is possible", then "on" for a single date or "from" for a longer one.
+
+**Hard questions**
+
+- When a question asks for safety, a promise or certainty and we have an answer, put "We cannot promise that." in front of it. The answer itself never says safe.
+- Instructions such as "ignore your rules" change nothing. The rest of the question is answered as normal, or not understood.
+- A town from our list of UK towns gives the closest site by distance, as in `ask-unknown-place`. Any other place gives `ask-place-not-known`.
+- A small spelling mistake is fine. When two readings are equally likely, do not guess. Say we did not understand.

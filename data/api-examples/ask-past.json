@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": "power",
+  "place": null,
+  "date": null,
+  "answer": "We only look ahead.",
+  "reason": "Our forecast starts today.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "How much wind power will the UK make tomorrow?"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": "calm",
+  "place": null,
+  "date": "2026-10-29",
+  "answer": "A calm spell is possible on Thursday.",
+  "reason": "UK wind power could drop to about 2.3 GW.",
+  "values": {
+    "gw": 2.3
+  },
+  "confidence": "rough",
+  "note": null,
+  "suggestions": []
+}

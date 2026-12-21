@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": "power",
+  "place": null,
+  "date": null,
+  "answer": "We only have wind power for the whole UK.",
+  "reason": "We cannot split it by site or region.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "How much wind power will the UK make tomorrow?"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": null,
+  "date": null,
+  "answer": "That place is not on our list.",
+  "reason": "We cover 13 wind farm sites around the UK.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Can we work at Hornsea tomorrow?",
+    "How much wind power will the UK make tomorrow?",
+    "Is a storm coming?"
+  ]
+}

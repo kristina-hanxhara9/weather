@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": "power",
+  "place": null,
+  "date": "2026-12-24",
+  "answer": "Thursday looks best for wind power.",
+  "reason": "The UK could make about 17.2 GW on average. We compared the next 5 days.",
+  "values": {
+    "gw": 17.2
+  },
+  "confidence": "rough",
+  "note": null,
+  "suggestions": []
+}
