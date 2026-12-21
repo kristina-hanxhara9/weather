@@ -104,6 +104,7 @@ def test_overview_storms_use_only_that_days_steps(suffix, sample):
 
 
 def test_overview_work_counts_match_the_sites():
+    assert example("overview")["limit"] == example("sites")["limit"]
     sites = example("sites")["sites"]
     for i, day in enumerate(example("overview")["days"]):
         for status in ("calm", "check", "windy"):

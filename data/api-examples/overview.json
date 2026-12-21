@@ -3,6 +3,7 @@
   "built": "2026-12-21T21:27:20Z",
   "stale": false,
   "sentence": "A windy week ahead.",
+  "limit": 8,
   "work_note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "days": [
     {

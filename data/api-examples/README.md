@@ -4,7 +4,7 @@ One example answer for every route. Only the main session changes these files.
 
 | File | Route | Made from | Pretend time now (UTC) |
 |---|---|---|---|
-| `overview.json` | `GET /api/overview` | `sample.json` | 2026-12-21 21:30 |
+| `overview.json` | `GET /api/overview?limit=8` | `sample.json` | 2026-12-21 21:30 |
 | `power.json` | `GET /api/power` | `sample.json` | same |
 | `sites.json` | `GET /api/sites?limit=8` | `sample.json` | same |
 | `site-hornsea.json` | `GET /api/sites/hornsea?limit=8` | `sample.json` | same |
@@ -37,7 +37,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 ## Work days
 
 - `wind` is the stronger of the 06:00 and 12:00 steps that exist, in m/s.
-- `limit` is optional on both site routes. It is 8 by default and must be from 3 to 15.
+- `limit` is optional on the overview, on both site routes and in Ask. It is 8 by default and must be from 3 to 15, or the answer is 422. Every work count and status uses it.
 - `calm` is up to the limit. `check` is up to 4 m/s over the limit. `windy` is above that.
 - `note` and `work_note` hold the line about waves, gusts and lightning. Show it wherever work days are shown.
 - `over` is true for today from 18:00 UTC, because the 06:00 and 12:00 steps have passed. The slider then opens on tomorrow.
