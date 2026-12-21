@@ -14,13 +14,15 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from backend import rules
-from backend.places import closest_site
+from backend.places import REGIONS, TOWNS, closest_site
 from backend.question import read
 
 MAX_QUESTION = 300
 
 # The same sums as the screen uses
 UNITS = {"mph": ("mph", 2.236936), "kmh": ("km/h", 3.6), "ms": ("m/s", 1)}
+
+WEEK = 7  # "this week" is the next 7 days we show
 
 FAR_REASON = "That day is too far ahead for an exact number."
 OLD_REASON = "This forecast is old, so we have no exact number."
@@ -203,7 +205,7 @@ class Answers:
         )
 
     def unknown_town(self, topic, town):
-        closest = closest_site(town, self.forecast["sites"])
+        closest = closest_site(TOWNS[town], self.forecast["sites"])
         total = len(self.forecast["sites"])
         return self.answer(
             topic,
@@ -219,6 +221,35 @@ class Answers:
             "That place is not on our list.",
             f"We cover {total} wind farm sites around the UK.",
             suggestions=self.three_suggestions(),
+        )
+
+    def one_region(self, region):
+        """A country, a region or "near me". We point to a site that is close."""
+        sites = self.forecast["sites"]
+        middle = REGIONS.get(region)
+        close = closest_site(middle, sites) if middle else sites[0]
+        asks = [self.suggest("work", site=close), self.suggest("work")]
+        return self.answer(
+            "work",
+            "We only answer for single sites.",
+            f"We cover {len(sites)} wind farm sites around the UK.",
+            suggestions=list(dict.fromkeys(asks)),
+        )
+
+    def at_night(self, site, date):
+        """We have no answer for a night, only for working hours."""
+        today = self.today.isoformat()
+        work_day = date if date in self.work_dates and date != today else None
+        return self.answer(
+            "work",
+            "We only look at working hours.",
+            "That means the morning and the middle of the day.",
+            site=site,
+            date=date,
+            suggestions=[
+                self.suggest("work", work_day, site),
+                self.suggest("storms", date),
+            ],
         )
 
     def past(self, topic, site):
@@ -301,30 +332,78 @@ class Answers:
             answer, day, lambda: self.wind_reason(wind), {"wind": wind}, site
         )
 
-    def first_calm_day(self, site):
-        for date in self.work_dates:
-            day = rules.site_day(site, date, self.limit)
-            if day["status"] == "calm":
-                verb = "may be" if day["confidence"] == "hint" else "looks"
-                name = self.day(date)
-                wind = day["wind"]
-                return self.work_answer(
-                    f"The first day that {verb} calm at {site['name']} is {name}.",
-                    day,
-                    lambda: self.wind_reason(wind),
-                    {"wind": wind},
-                    site,
-                )
-        return self.no_calm_day(f"at {site['name']}", site)
+    def calm_day_dates(self, week):
+        """The days to look at for the first calm one."""
+        in_reach = self.dates[:WEEK] if week else self.dates
+        return [d for d in self.work_dates if d in in_reach]
 
-    def no_calm_day(self, where, site=None):
+    def first_calm_day(self, site, week):
+        for date in self.calm_day_dates(week):
+            day = rules.site_day(site, date, self.limit)
+            if day["status"] != "calm":
+                continue
+            hint = day["confidence"] == "hint"
+            wind = day["wind"]
+            found = self.work_answer(
+                f"The first day that {'may be' if hint else 'looks'} calm at "
+                f"{site['name']} is {self.day(date)}.",
+                day,
+                lambda: self.wind_reason(wind),
+                {"wind": wind},
+                site,
+            )
+            if hint and date != self.work_dates[0]:
+                found["reason"] = "No day before that looks calm for your limit."
+            return found
+        return self.no_calm_day(f"at {site['name']}", week, site)
+
+    def first_calm_anywhere(self, week):
+        for date in self.calm_day_dates(week):
+            for site in self.forecast["sites"]:
+                if rules.site_day(site, date, self.limit)["status"] == "calm":
+                    return self.work_everywhere(date)
+        return self.no_calm_day("at any site", week)
+
+    def no_calm_day(self, where, week, site=None):
+        answer = f"No day looks calm {where} for your limit."
+        reason = "We looked at every day in our forecast."
+        if week:
+            days = len(self.dates[:WEEK])
+            answer = f"No day looks calm {where} this week."
+            reason = f"We looked at the next {days} days for your limit."
+            if days == 1:
+                reason = "Our forecast only covers today."
         return self.answer(
             "work",
-            f"No day looks calm {where} for your limit.",
-            "We looked at every day in our forecast.",
+            answer,
+            reason,
             site=site,
             confidence="hint",
             note=rules.WORK_NOTE,
+        )
+
+    def compare_sites(self, compare, date, full):
+        """The windiest or calmest site on one day."""
+        days = [rules.site_day(s, date, self.limit) for s in self.forecast["sites"]]
+        if rules.least_sure(days) == "hint":
+            return self.answer(
+                "work",
+                "We cannot compare sites that far ahead.",
+                self.far_reason(date),
+                date=date,
+                confidence="hint",
+                note=rules.WORK_NOTE,
+            )
+        choose = max if compare == "windiest" else min
+        wind = choose(day["wind"] for day in days)
+        first = next(i for i, day in enumerate(days) if day["wind"] == wind)
+        site = self.forecast["sites"][first]
+        return self.work_answer(
+            f"{site['name']} looks like the {compare} site {self.on(date, full)}.",
+            days[first],
+            lambda: self.wind_reason(wind),
+            {"wind": wind},
+            site,
         )
 
     def work_everywhere(self, date, full=False):
@@ -350,22 +429,22 @@ class Answers:
             {"calm": card["calm"], "wind": calmest and calmest["wind"]},
         )
 
-    def first_calm_anywhere(self):
-        for date in self.work_dates:
-            for site in self.forecast["sites"]:
-                if rules.site_day(site, date, self.limit)["status"] == "calm":
-                    return self.work_everywhere(date)
-        return self.no_calm_day("at any site")
-
-    def work(self, site, date, when, full):
+    def work(self, site, date, question):
+        days = question.days
+        week = days.whole and not days.long
+        full = days.full
         if rules.work_over(date, self.now) or not (date or self.work_dates):
             return self.work_day_over(site)
-        if date is None and when:
-            return self.first_calm_day(site) if site else self.first_calm_anywhere()
+        if date is None and (question.when or days.whole) and not question.compare:
+            if site:
+                return self.first_calm_day(site, week)
+            return self.first_calm_anywhere(week)
         date = date or self.work_dates[0]
         if date not in self.work_dates:
             reason = "Our forecast does not cover working hours that day."
             return self.no_forecast("work", site) | {"reason": reason}
+        if question.compare:
+            return self.compare_sites(question.compare, date, full)
         if site:
             return self.work_at(site, date, full)
         return self.work_everywhere(date, full)
@@ -396,13 +475,34 @@ class Answers:
             confidence=day["confidence"],
         )
 
+    def days_with_numbers(self):
+        """Only these can be compared."""
+        days = rules.power_days(self.forecast, self.now)
+        return [d for d in days if d["confidence"] != "hint"]
+
+    def windy_week(self):
+        """The sentence at the top of the screen, and the windiest day."""
+        days = rules.power_days(self.forecast, self.now)
+        known = self.days_with_numbers()
+        if known:
+            windiest = capital(self.day(max(known, key=lambda d: d["gw"])["date"]))
+            reason = (
+                f"{windiest} looks like the windiest of the next {len(known)} days."
+            )
+            if len(known) == 1:
+                reason = f"{windiest} is the only day we can give a number for."
+        else:
+            reason = "That is too far ahead for an exact number."
+        return self.answer(
+            "power",
+            rules.sentence(days),
+            reason,
+            confidence=rules.least_sure(days[:WEEK]),
+        )
+
     def power_pick(self, pick):
-        """The best or lowest day. Only days with a number can be compared."""
-        days = [
-            d
-            for d in rules.power_days(self.forecast, self.now)
-            if d["confidence"] != "hint"
-        ]
+        """The best or lowest day."""
+        days = self.days_with_numbers()
         if not days:
             return self.answer(
                 "power",
@@ -507,6 +607,38 @@ class Answers:
             return "in the rest of today"
         return f"in the next {len(self.dates)} days"
 
+    def storm_end(self, site):
+        """The last step that reaches gale strength, or None without a gale."""
+        sites = [site] if site else self.forecast["sites"]
+        gales = [
+            (s["time"], s["confidence"], place["name"])
+            for place in sites
+            for s in self.still_ahead(place["steps"])
+            if rules.storm_level(s["max_near"])
+        ]
+        if not gales:
+            return None
+        last = max(time for time, _, _ in gales)
+        names = [name for time, _, name in gales if time == last]
+        date = last[:10]
+        near = names[0] if len(names) == 1 else f"{len(names)} sites"
+        who = f"{site['name']} does not reach" if site else "no site reaches"
+        reason = f"After that, {who} gale strength."
+        if last == self.forecast["uk"][-1]["time"]:
+            reason = "Our forecast ends there, so it may go on for longer."
+        if not site:
+            reason = f"It is near {near}. {reason}"
+        on_day = [rules.steps_on(place["steps"], date) for place in sites]
+        return self.answer(
+            "storms",
+            f"The last gale we see{f' near {near}' if site else ''} is {self.day(date)}.",
+            reason,
+            site=site,
+            date=date,
+            confidence=rules.least_sure([s for day in on_day for s in day]),
+            note=rules.STORM_NOTE,
+        )
+
     def no_storm(self, site, date, days, full):
         near = f" near {site['name']}" if site else ""
         when = f" {self.on(date, full)}" if date else ""
@@ -594,55 +726,67 @@ class Answers:
         if days.unclear:
             return self.not_understood()
 
-        elsewhere = question.town or question.elsewhere
+        whole_forecast = topic in ("storms", "calm")
+        if days.up_to and len(dates) == 1 and whole_forecast and not days.night:
+            dates, days.spread = [], False  # "a storm before Friday" can be any day
+
+        elsewhere = question.town or question.region or question.elsewhere
         if topic in ("power", "calm") and (sites or elsewhere):
             return self.whole_uk_only(topic)
-        if sites and elsewhere:
-            return self.one_at_a_time(topic, sites, [d.isoformat() for d in dates])
-        if question.town and not question.elsewhere:
-            return self.unknown_town(topic, question.town)
-        if elsewhere:
-            return self.unknown_place(topic)
+        if not sites:
+            if topic == "work" and question.region:
+                return self.one_region(question.region)
+            if question.town and not question.elsewhere:
+                return self.unknown_town(topic, question.town)
+            if elsewhere:
+                return self.unknown_place(topic)
 
         site = sites[0] if len(sites) == 1 else None
         today, last = self.today, calendar_date.fromisoformat(self.dates[-1])
         # Days we could answer for, from everything the question named
-        named = sorted(
-            {d for d in dates if today <= d <= last}
-            | {
-                today + timedelta(days=n)
-                for n in range((last - today).days + 1)
-                if any(a <= today + timedelta(days=n) <= b for a, b in ranges)
-            }
-        )
+        shown = [today + timedelta(days=n) for n in range((last - today).days + 1)]
+        named = [
+            d.isoformat()
+            for d in shown
+            if d in dates or any(a <= d <= b for a, b in ranges)
+        ]
         past = days.past or any(d < today for d in dates)
         past = past or any(b < today for _, b in ranges)
         if past and not named:
             return self.past(topic, site)
+        if question.storm_end and len(sites) < 2:
+            end = self.storm_end(site)
+            if end:
+                return self.with_promise(question, end)
         far = days.far or any(d > last for d in dates)
         far = far or any(a > last for a, _ in ranges)
         if far and not named and not past:
             return self.no_forecast(topic, site)
 
         many = len(dates) > 1 or bool(ranges) or days.spread or past or far
-        everything = topic in ("storms", "calm") or question.when or question.pick
-        if days.whole and not dates and not everything:
-            many = True
-        if many or len(sites) > 1:
-            return self.one_at_a_time(topic, sites, [d.isoformat() for d in named])
+        many |= days.several and not whole_forecast and not dates
+        if many or len(sites) > 1 or question.town and question.either:
+            return self.one_at_a_time(topic, sites, named)
 
         date = dates[0].isoformat() if dates else None
         if date and date not in self.dates:
             return self.no_forecast(topic, site)
-        full = days.full
         if topic == "work":
-            answer = self.work(site, date, question.when, full)
+            if days.night:
+                return self.at_night(site, date)
+            answer = self.work(site, date, question)
         elif topic == "power":
-            answer = self.power(date, question.pick, full)
+            if days.whole and not date and not question.pick:
+                answer = self.windy_week()
+            else:
+                answer = self.power(date, question.pick, days.full)
         elif topic == "storms":
-            answer = self.storms(site, date, full)
+            answer = self.storms(site, date, days.full)
         else:
-            answer = self.calm(date, full)
+            answer = self.calm(date, days.full)
+        return self.with_promise(question, answer)
+
+    def with_promise(self, question, answer):
         if question.promise and answer["confidence"]:
             answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
         return answer

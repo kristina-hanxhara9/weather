@@ -59,19 +59,18 @@ RELATIVE = {
     "todays": 0,
     "toady": 0,
     "todya": 0,
-    "2day": 0,
     "tonight": 0,
     "tonite": 0,
-    "2nite": 0,
+    "overnight": 0,
     "tomorrow": 1,
     "tomorrows": 1,
     "tomoz": 1,
+    "tmoz": 1,
+    "tomo": 1,
+    "tmrow": 1,
     "tmrw": 1,
     "tmr": 1,
     "tmw": 1,
-    "2moro": 1,
-    "2morrow": 1,
-    "2morro": 1,
     "overmorrow": 2,
     "yesterday": -1,
     "yesterdays": -1,
@@ -89,6 +88,7 @@ HOLIDAYS = (
     (("hogmanay",), 12, 31),
     (("new", "years", "day"), 1, 1),
     (("new", "year", "day"), 1, 1),
+    (("new", "year"), 1, 1),
     (("halloween",), 10, 31),
     (("bonfire", "night"), 11, 5),
 )
@@ -130,6 +130,8 @@ UNITS = {
 # "before Friday" is about more than one day.
 SPREAD = {"before", "after", "until", "till", "from", "since", "between", "by"}
 SPREAD |= {"through", "beyond", "past"}
+UP_TO = {"before", "until", "till", "by"}
+NIGHT = {"tonight", "tonite", "overnight", "night", "evening"}
 # Ordinary words that are one slip away from a day or a month
 NOT_DAYS = {"sundry", "remember", "match", "marsh", "marco"}
 PAST_WORDS = {"did", "was", "were", "had", "happened", "didnt", "wasnt"}
@@ -210,8 +212,6 @@ def day_word(word):
     for known in ("tomorrow", "yesterday"):
         if len(word) > 5 and slips(word, known, 2) <= 2:
             return "relative", RELATIVE[known]
-    if len(word) > 5 and slips(word, "tonight", 1) <= 1:
-        return "relative", 0
     return None
 
 
@@ -266,7 +266,11 @@ class Days:
     weekdays: list = field(default_factory=list)  # (weekday, said next, first, last)
     ranges: list = field(default_factory=list)  # (first date, last date)
     whole: bool = False  # "this week" and the like
-    spread: bool = False  # "before Friday" and the like
+    long: bool = False  # "the next 10 days", so more than a week
+    several: bool = False  # "for 3 days" and "every day"
+    spread: bool = False  # "before Friday" and "from Friday"
+    up_to: bool = False  # only "before Friday" and the like
+    night: bool = False  # tonight, or Friday evening
     past: bool = False
     far: bool = False
     now: bool = False  # a weak today, as in "tell me now"
@@ -280,6 +284,7 @@ class Days:
             or self.weekdays
             or self.ranges
             or self.whole
+            or self.several
             or self.spread
             or self.past
             or self.far
@@ -347,8 +352,15 @@ def find_days(words, today, written):
                 before -= 1
             if before >= 0 and words[before] in SPREAD:
                 days.spread = True
+                days.up_to |= words[before] in UP_TO
                 used.add(before)
         i += length or 1
+    for i, word in enumerate(words):
+        # "Last night" is used already, and "good evening" is only polite.
+        if word in NIGHT and (word in RELATIVE or i not in used):
+            days.night |= i == 0 or words[i - 1] != "good"
+    if days.night and not days.said:
+        days.dates.append((today, 0, 0))
     talks_of_past = PAST_WORDS & set(words) and not NOT_PAST & set(words)
     if talks_of_past and not days.dates:
         days.past, days.weekdays = True, []
@@ -402,8 +414,12 @@ def numbered(at, i, today, days):
         year = number(at(k)) if is_digits(at(k)) else None
         return year if year and 1900 <= year <= 2100 else None
 
+    day_first = day is not None
+
     def add(month, day, k):
-        year = year_at(k)
+        year, short = year_at(k), number(at(k)) if is_digits(at(k)) else None
+        if day_first and short == today.year % 100 and at(k + 1) not in UNITS:
+            year = today.year  # 25 Dec 26
         found = make_date(year, month, day) if year else nearest(today, month, day)
         k += bool(year)
         days.add(found, i, i + k - 1)
@@ -412,6 +428,12 @@ def numbered(at, i, today, days):
     if day is not None:
         k = size + (at(size) == "of")
         month = month_word(at(k))
+        # The first of "28 or 29 December"
+        k2 = 1 + (at(1) in ("or", "and", "to"))
+        second = ordinal(at(k2)) or is_digits(at(k2)) and at(k2)
+        if size == 1 and second and month_word(at(k2 + 1)):
+            days.add(nearest(today, month_word(at(k2 + 1)), day), i, i)
+            return 1
         if month and not (at(k) == "may" and at(k + 1) == "be" and not is_ordinal):
             return add(month, day, k + 1)
         # "first" and "second" alone are ordinary words. "the third" too.
@@ -495,8 +517,10 @@ def counted(at, i, today, days):
     elif at(size) in ("time", "later", "ahead", "away"):
         size += 1
     elif not began:
-        days.whole |= (vague or count > 1) and unit in SPANS  # for 3 days
-        return size if days.whole else 0
+        if unit in LONG_SPANS or unit in HOUR_SPANS or not vague and count == 1:
+            return 0
+        days.several = True  # for 3 days
+        return size
     if vague or at(0) == "within":
         days.whole = True
     elif unit in LONG_SPANS:
@@ -536,9 +560,11 @@ def stretch(at, i, today, days):
     if word in ("next", "coming", "following", "upcoming"):
         k = 1
         if at(k) in SEVERAL or number(at(k)) is not None:
+            count = number(at(k)) or 1
             k += 1 + (at(k + 1) == "of")
             if at(k) in SPANS or at(k) in HOUR_SPANS:
                 days.whole = True
+                days.long |= count * SPANS.get(at(k), 0) > 7
                 return k + 1
             return 0
         if after == "days" or after == "hours":
@@ -574,20 +600,28 @@ def stretch(at, i, today, days):
             return 2
         return 0
 
-    if word in ("weekend", "weekends", "wekend", "weeknd", "wkend"):
+    if word == "week" and (after, at(2)) == ("after", "next"):
+        first = monday + timedelta(days=14)
+        days.ranges.append((first, first + timedelta(days=6)))
+        return 3
+    if word in ("weekend", "weekends"):
         days.ranges.append(coming_weekend(today, monday))
         return 1
-    if word in ("week", "weeks", "weekly", "fortnight", "daily", "everyday"):
+    if word in ("week", "weeks", "fortnight"):
         days.whole = True
+        days.long |= word != "week"
         return 1
-    if word in ("weekdays", "weekday", "workdays"):
-        days.whole = True
+    if word in ("daily", "everyday", "weekdays", "weekday", "workdays"):
+        days.several = True
         return 1
+    if word == "all" and after == "day":
+        return 2
     if word in ("every", "each", "all") and after in ("day", "days", "week"):
-        days.whole = True
+        days.whole |= word == "all" and after == "week"
+        days.several |= not days.whole
         return 2
     if word in ("this", "coming") and after in ("month", "year"):
-        days.whole = True
+        days.several = True
         return 2
     return 0
 
@@ -611,6 +645,7 @@ def named(at, i, today, days):
             days.add(nearest(today, month, day), i, i + len(name) - 1)
             return len(name)
     if word == "this" and at(1) in ("morning", "afternoon", "evening"):
+        days.night |= at(1) == "evening"
         days.add(0, i, i + 1)
         return 2
     if word in ("now", "currently"):
