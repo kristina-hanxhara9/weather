@@ -9,10 +9,14 @@
  *   /?example=offline    the app cannot be reached
  *   /?example=slow       every answer takes 3 seconds
  *   /?fail=storms,calm   those routes fail and the rest work
+ *   /?fail=ask           the ask box fails and the rest works
+ *
+ * The ask box knows the questions in ask-questions.json. Any other question is not understood.
  */
 import { readFile } from "node:fs/promises";
-import type { ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
+import { speed, type Unit } from "../src/lib/format.ts";
 
 const folder = new URL("../../data/api-examples/", import.meta.url);
 
@@ -54,6 +58,107 @@ function countAgain(overview: Json, sites: Json[], limit: number) {
   }
 }
 
+const WORK_WORDS: Json = {
+  calm: ["It looks calm at", ""],
+  check: ["It looks breezy at", " Check first."],
+  windy: ["It looks too windy at", ""],
+};
+const PROMISE = "We cannot promise that. ";
+
+/** The two sentences for one site on a day with a number, in the words of the contract. */
+function workWords(name: string, wind: number, when: string, limit: number, unit: Unit) {
+  const [start, end] = WORK_WORDS[statusFor(wind, limit)];
+  const reach = speed(wind, unit);
+  const about = wind > limit && reach === speed(limit, unit) ? "just over" : "about";
+  return {
+    answer: `${start} ${name} ${when}.${end}`,
+    reason: `Wind is expected to reach ${about} ${reach}. Your limit is ${speed(limit, unit)}.`,
+    values: { wind, limit },
+  };
+}
+
+/** The answer files are made for 8 m/s and mph. This puts the same data into another limit and unit. */
+function answerWith(answer: Json, sites: Json[], limit: number, unit: Unit) {
+  const { place, date, values } = answer;
+  if (answer.topic !== "work" || values.wind === undefined) {
+    if (values.wind !== undefined)
+      answer.reason = answer.reason.replace(/about \d+ mph/, `about ${speed(values.wind, unit)}`);
+  } else if (place) {
+    const when = answer.answer.match(/(tomorrow|on \w+)\./)[1];
+    const promise = answer.answer.startsWith(PROMISE) ? PROMISE : "";
+    Object.assign(answer, workWords(place.name, values.wind, when, limit, unit));
+    answer.answer = promise + answer.answer;
+  } else {
+    const calm = sites.filter((s) => s.days.find((d: Json) => d.date === date).status === "calm").length;
+    const count = `${calm || "No"} ${calm ? `of ${sites.length} sites` : "site"}`;
+    answer.answer = `${count} ${calm > 1 ? "look" : "looks"} calm tomorrow.`;
+    answer.reason = answer.reason
+      .replace(/about \d+ mph/, `about ${speed(values.wind, unit)}`)
+      .replace(/is \d+ mph/, `is ${speed(limit, unit)}`);
+    answer.values = { ...values, calm, limit };
+  }
+  // The screens keep a number and its unit together with a special space. The contract uses a plain one.
+  answer.reason = answer.reason.replaceAll("\u00a0", " ");
+  return answer;
+}
+
+async function askExample(
+  asked: string,
+  limit: number,
+  unit: Unit,
+  stormy: boolean,
+  sites: Json,
+): Promise<Json> {
+  const text = asked.toLowerCase();
+  const list = (await load("ask-questions")) as Json[];
+  const sample = stormy ? "sample-storm.json" : "sample.json";
+  const found = list.find((q) => q.question.toLowerCase() === text && q.sample === sample);
+  if (found) return answerWith(await load(found.example), sites.sites, limit, unit);
+
+  // Two of the questions to tap have no file of their own, so they come from the other examples.
+  if (text === "can we work at hornsea tomorrow?") {
+    // The site examples do not cover the stormy days.
+    if (stormy)
+      return {
+        ...(await load("ask-too-far")),
+        topic: "work",
+        reason: "The stormy examples have no wind for the sites.",
+        suggestions: ["Is a storm coming?"],
+      };
+    const site = sites.sites.find((s: Json) => s.id === "hornsea");
+    const { date, wind, confidence } = site.days[1];
+    return {
+      ...(await load("ask-work")),
+      date,
+      ...workWords(site.name, wind, "tomorrow", limit, unit),
+      confidence,
+      note: sites.note,
+    };
+  }
+  if (stormy && text === "how much wind power will the uk make tomorrow?") {
+    const { date, power, confidence } = (await load("overview-stormy")).days[1];
+    return {
+      ...(await load("ask-power")),
+      date,
+      answer: `Wind power looks ${power.level} tomorrow.`,
+      reason: `The UK could make about ${power.gw} GW on average.`,
+      values: { gw: power.gw },
+      confidence,
+    };
+  }
+  return load("ask-not-understood");
+}
+
+async function readBody(req: IncomingMessage): Promise<Json> {
+  let text = "";
+  for await (const chunk of req) text += chunk;
+  try {
+    return JSON.parse(text) ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export function examples(): Plugin {
   return {
     name: "api-examples",
@@ -63,7 +168,7 @@ export function examples(): Plugin {
           console.log("\n  Example answers are on. No backend is needed.");
           console.log("  Add one of these to the address");
           for (const s of ["stormy", "stale", "none", "offline", "slow"]) console.log(`    ?example=${s}`);
-          console.log("    ?fail=overview,power,sites,storms,calm  (any of them)\n");
+          console.log("    ?fail=overview,power,sites,storms,calm,ask  (any of them)\n");
         }, 200);
       });
 
@@ -80,14 +185,22 @@ export function examples(): Plugin {
         if (example === "offline" || page.get("fail")?.split(",").includes(route)) return res.destroy();
         if (example === "none") return send(res, 503, { detail: "We have no forecast right now." });
 
-        const limit = Number(url.searchParams.get("limit") ?? 8);
+        const body = route === "ask" ? await readBody(req) : {};
+        const limit = Number(body.limit ?? url.searchParams.get("limit") ?? 8);
         if (!(limit >= 3 && limit <= 15))
-          return send(res, 422, { detail: "The limit must be from 3 to 15." });
+          return send(res, 422, { detail: "Please choose a wind limit from 3 to 15 m/s." });
 
         const sites = await load("sites");
         for (const site of sites.sites) useLimit(site, limit);
         sites.limit = limit;
 
+        if (route === "ask") {
+          const question = String(body.question ?? "").trim();
+          if (!question || question.length > 300)
+            return send(res, 422, { detail: "Please ask a question of 1 to 300 characters." });
+          const unit = body.unit === "kmh" ? "kmh" : "mph";
+          return send(res, 200, await askExample(question, limit, unit, stormy !== "", sites));
+        }
         if (route === "overview") {
           const overview = await load(`overview${stormy}`);
           countAgain(overview, sites.sites, limit);

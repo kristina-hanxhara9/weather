@@ -7,6 +7,7 @@
 import {
   Map as MapLibre,
   setWorkerUrl,
+  type GeoJSONSource,
   type FilterSpecification,
   type LayerSpecification,
   type StyleSpecification,
@@ -14,17 +15,21 @@ import {
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import outline from "../data/outline.json";
-import type { Project, View } from "./geo";
+import type { Point, Project, View } from "./geo";
 
 setWorkerUrl(workerUrl);
 
+const DOT = 34;
 const TILES = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 
 const style: StyleSpecification = {
   version: 8,
   glyphs: GLYPHS,
-  sources: { outline: { type: "geojson", data: outline as GeoJSON.FeatureCollection } },
+  sources: {
+    outline: { type: "geojson", data: outline as GeoJSON.FeatureCollection },
+    dots: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+  },
   // There is no background layer. The sea is see through, so the sky of the page shows.
   layers: [
     {
@@ -50,25 +55,23 @@ const style: StyleSpecification = {
 };
 
 /** Roughly the UK and Ireland. It keeps French and Belgian names off our open sea. */
-const NEAR_US: FilterSpecification = [
-  "within",
-  {
-    type: "Polygon",
-    coordinates: [
-      [
-        [-11, 49.7],
-        [-5, 49.7],
-        [0.5, 50.3],
-        [1.45, 50.9],
-        [1.75, 51.3],
-        [3.4, 52],
-        [3.4, 61.3],
-        [-11, 61.3],
-        [-11, 49.7],
-      ],
+const OUR_AREA: GeoJSON.Polygon = {
+  type: "Polygon",
+  coordinates: [
+    [
+      [-11, 49.7],
+      [-5, 49.7],
+      [0.5, 50.3],
+      [1.45, 50.9],
+      [1.75, 51.3],
+      [3.4, 52],
+      [3.4, 61.3],
+      [-11, 61.3],
+      [-11, 49.7],
     ],
-  },
-];
+  ],
+};
+const NEAR_US: FilterSpecification = ["within", OUR_AREA];
 
 const tileLayers: LayerSpecification[] = [
   {
@@ -76,7 +79,8 @@ const tileLayers: LayerSpecification[] = [
     type: "fill",
     source: "tiles",
     "source-layer": "water",
-    filter: ["==", ["get", "class"], "lake"],
+    // "within" does not work for shapes such as lakes. Without this a Dutch lake floats on our sea.
+    filter: ["all", ["==", ["get", "class"], "lake"], ["<", ["distance", OUR_AREA], 1]],
     paint: { "fill-color": "#a9d9e6" },
   },
   {
@@ -111,9 +115,22 @@ const tileLayers: LayerSpecification[] = [
       "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
       "text-font": ["Noto Sans Regular"],
       "text-size": 13,
-      "text-padding": 12,
+      "text-padding": 4,
+      // A name that would sit under a dot moves a little, then to another side. If there is no room, it is left out.
+      // prettier-ignore
+      "text-variable-anchor-offset": [
+        "center", [0, 0], "left", [-1.5, 0], "right", [1.5, 0],
+        "top", [0, 1.1], "bottom", [0, -1.1], "right", [-1.5, 0], "left", [1.5, 0],
+      ],
     },
     paint: { "text-color": "#4a6470", "text-halo-color": "#fdf8ea", "text-halo-width": 1.5 },
+  },
+  {
+    // See through squares under our own dots. The top layer gets its place first, so names keep off them.
+    id: "dots",
+    type: "symbol",
+    source: "dots",
+    layout: { "icon-image": "dot", "icon-allow-overlap": true, "icon-padding": 0 },
   },
 ];
 
@@ -123,6 +140,8 @@ export interface MapHandle {
   zoomOut: () => void;
   goHome: (view: View) => void;
   panTo: (lon: number, lat: number) => void;
+  /** Keeps town names away from these points on the screen. */
+  keepClear: (points: Point[]) => void;
   destroy: () => void;
 }
 
@@ -150,6 +169,11 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
     ],
     attributionControl: false, // We show our own credit line under the map.
     cooperativeGestures: true, // One finger still scrolls the page.
+    locale: {
+      "CooperativeGesturesHandler.WindowsHelpText": "Hold Ctrl and scroll to zoom the map",
+      "CooperativeGesturesHandler.MacHelpText": "Hold Command and scroll to zoom the map",
+      "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map",
+    },
     dragRotate: false,
     pitchWithRotate: false,
     keyboard: false,
@@ -172,6 +196,15 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
       map.jumpTo({ center: next.center, zoom: next.zoom });
     },
     panTo: (lon, lat) => map.panTo([lon, lat], { duration }),
+    keepClear: (points) =>
+      map.getSource<GeoJSONSource>("dots")?.setData({
+        type: "FeatureCollection",
+        features: points.map(({ x, y }) => ({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Point", coordinates: map.unproject([x, y]).toArray() },
+        })),
+      }),
     destroy: () => map.remove(),
   };
 
@@ -185,6 +218,7 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
   map.on("load", () => {
     ready = true;
     onReady(handle);
+    map.addImage("dot", { width: DOT, height: DOT, data: new Uint8Array(DOT * DOT * 4) });
     map.addSource("tiles", { type: "vector", url: TILES });
     for (const layer of tileLayers) map.addLayer(layer);
   });

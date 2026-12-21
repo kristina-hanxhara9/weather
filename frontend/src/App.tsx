@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { AskBox } from "./components/AskBox";
 import { Cards, type CardKind } from "./components/Cards";
 import { DaySlider, type Day } from "./components/DaySlider";
 import { Footer } from "./components/Footer";
@@ -14,9 +15,11 @@ import { LimitProblem } from "./details/LimitSlider";
 import { SiteView } from "./details/SiteView";
 import { StormDetail } from "./details/StormDetail";
 import { WorkDetail } from "./details/WorkDetail";
+import { useAsk } from "./hooks/useAsk";
 import { useForecast, type Forecast } from "./hooks/useForecast";
 import { usePrefs } from "./hooks/usePrefs";
-import { speed } from "./lib/format";
+import { longDay, speed } from "./lib/format";
+import { showBetween } from "./lib/scroll";
 import { DAY_OVER } from "./lib/words";
 
 type Detail = { kind: CardKind } | { kind: "site"; id: string; fromWork: boolean };
@@ -56,6 +59,27 @@ export default function App() {
   const shownLimit = sites.data?.limit ?? limit;
   const openSite = (id: string, fromWork: boolean) => setDetail({ kind: "site", id, fromWork });
 
+  // A newer forecast or a new day can change an answer, just like the unit and the limit.
+  const ask = useAsk(limit, unit, `${overview.data?.built} ${days[0]?.date}`);
+  const mapBox = useRef<HTMLDivElement>(null);
+  const showDay = (date: string) => {
+    setPicked(date);
+    showBetween(mapBox.current!, "[data-day-bar]");
+    mapBox.current?.focus({ preventScroll: true });
+  };
+  const askBox = (
+    <AskBox
+      ask={ask}
+      days={days}
+      sites={siteList}
+      onShowDay={showDay}
+      onOpenSite={(id, date) => {
+        if (date) setPicked(date);
+        openSite(id, false);
+      }}
+    />
+  );
+
   // When a new limit does not get through, we keep the old answers and say which limit they use.
   const behind = [overview, sites].filter((p) => p.data && p.problem && p.data.limit !== limit);
   const limitProblem = behind.length > 0 && (
@@ -82,7 +106,7 @@ export default function App() {
     />
   );
   const layout =
-    "flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-12";
+    "flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-12";
   const mapSpot = "lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start";
 
   let body;
@@ -125,17 +149,26 @@ export default function App() {
       <div className={layout}>
         <div className="lg:pt-4">
           {overview.data ? (
-            <Hero overview={overview.data} />
+            <Hero overview={overview.data}>{askBox}</Hero>
           ) : (
             <>
               <BigText>The wind this week</BigText>
+              {askBox}
               <div className="mt-5">
                 <PartProblem problem={overview.problem} busy={overview.loading} onRetry={overview.retry} />
               </div>
             </>
           )}
         </div>
-        <div className={mapSpot}>{map}</div>
+        <div
+          ref={mapBox}
+          role="group"
+          tabIndex={-1}
+          aria-label={`Map for ${longDay(day!.date)}`}
+          className={`rounded-[28px] ${mapSpot}`}
+        >
+          {map}
+        </div>
         <DaySlider days={days} index={index} onIndex={setIndex} />
         <section aria-label="The forecast for the chosen day">
           {today ? (

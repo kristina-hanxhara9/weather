@@ -114,10 +114,21 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
   const project = map?.project ?? view.project;
   const exact = ordered.map((s) => project(s.lon, s.lat));
   const placed = spread(exact, DOT);
+  // The names of towns give way to the dots, once the map has stopped moving.
+  const spots = placed.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(" ");
+  useEffect(() => {
+    const timer = setTimeout(() => map?.keepClear(placed), 200);
+    return () => clearTimeout(timer);
+  }, [map, spots]);
   const inside = (i: number) => {
     const p = placed[i]!;
-    return p.x > -8 && p.y > -8 && p.x < size.width + 8 && p.y < size.height + 8;
+    return p.x > 6 && p.y > -8 && p.x < size.width - 6 && p.y < size.height + 8;
   };
+  // A dot outside a zoomed map waits unseen at its edge. It can still take focus, and the page gets no wider.
+  const held = (i: number) => ({
+    x: Math.max(DOT / 2, Math.min(size.width - DOT / 2, placed[i]!.x)),
+    y: Math.max(0, Math.min(size.height, placed[i]!.y)),
+  });
   const move = (to: number) => {
     const next = (to + ordered.length) % ordered.length;
     setStop(next);
@@ -129,7 +140,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
     <div className="relative">
       <div
         ref={box}
-        className="relative h-[min(33rem,132vw)] w-full sm:h-[40rem] lg:h-[min(44rem,max(34rem,calc(100dvh-12.5rem)))]"
+        className="relative h-[clamp(21.5rem,calc(100svh-25rem),min(33rem,132vw))] w-full sm:h-[clamp(27rem,calc(100svh-35rem),40rem)] lg:h-[min(44rem,max(34rem,calc(100dvh-12.5rem)))]"
       >
         {measured && (
           <svg
@@ -182,7 +193,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
             {ordered.map((site, i) => {
               const day = site.days.find((d) => d.date === date);
               const gale = galeIds.includes(site.id);
-              const p = placed[i]!;
+              const p = inside(i) ? placed[i]! : held(i);
               const words = day
                 ? [
                     statusWords(day.status, day.confidence),
@@ -214,7 +225,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
                     e.preventDefault();
                     move(step);
                   }}
-                  className={`group pointer-events-auto absolute top-0 left-0 grid size-11 place-items-center rounded-full hover:z-10 focus-visible:z-10 ${inside(i) ? "" : "invisible"}`}
+                  className={`group pointer-events-auto absolute top-0 left-0 grid size-11 place-items-center rounded-full hover:z-10 focus-visible:z-10 ${inside(i) ? "" : "pointer-events-none! opacity-0"}`}
                   style={{ transform: `translate(${p.x - DOT / 2}px, ${p.y - DOT / 2}px)` }}
                 >
                   <span
