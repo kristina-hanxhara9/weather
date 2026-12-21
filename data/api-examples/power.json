@@ -1,0 +1,95 @@
+{
+  "run": "2026-12-21T12:00:00Z",
+  "days": [
+    {
+      "date": "2026-12-21",
+      "weekday": "Monday",
+      "level": "high",
+      "gw": 13.1,
+      "at_top": false,
+      "steps_used": 2,
+      "confidence": "good"
+    },
+    {
+      "date": "2026-12-22",
+      "weekday": "Tuesday",
+      "level": "high",
+      "gw": 11.4,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "good"
+    },
+    {
+      "date": "2026-12-23",
+      "weekday": "Wednesday",
+      "level": "high",
+      "gw": 15.2,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "good"
+    },
+    {
+      "date": "2026-12-24",
+      "weekday": "Thursday",
+      "level": "high",
+      "gw": 17.2,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "rough"
+    },
+    {
+      "date": "2026-12-25",
+      "weekday": "Friday",
+      "level": "high",
+      "gw": 16.5,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "rough"
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "Saturday",
+      "level": "high",
+      "gw": null,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "hint"
+    },
+    {
+      "date": "2026-12-27",
+      "weekday": "Sunday",
+      "level": "high",
+      "gw": null,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "hint"
+    },
+    {
+      "date": "2026-12-28",
+      "weekday": "Monday",
+      "level": "high",
+      "gw": null,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "hint"
+    },
+    {
+      "date": "2026-12-29",
+      "weekday": "Tuesday",
+      "level": "high",
+      "gw": null,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "hint"
+    },
+    {
+      "date": "2026-12-30",
+      "weekday": "Wednesday",
+      "level": "medium",
+      "gw": null,
+      "at_top": false,
+      "steps_used": 4,
+      "confidence": "hint"
+    }
+  ]
+}

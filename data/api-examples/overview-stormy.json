@@ -1,0 +1,282 @@
+{
+  "run": "2026-10-25T00:00:00Z",
+  "built": "2026-10-25T08:30:00Z",
+  "stale": false,
+  "sentence": "A windy start, calmer from Thursday.",
+  "days": [
+    {
+      "date": "2026-10-25",
+      "weekday": "Sunday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 14.3,
+        "at_top": false
+      },
+      "work": {
+        "headline": "No site looks calm",
+        "calm": 0,
+        "check": 1,
+        "windy": 12
+      },
+      "storms": {
+        "headline": "Strong gale possible near 11 sites",
+        "level": "strong_gale",
+        "site_ids": [
+          "crystal-rig",
+          "gwynt-y-mor",
+          "hornsea",
+          "kilgallioch",
+          "neart-na-gaoithe",
+          "walney",
+          "east-anglia-one",
+          "rampion",
+          "triton-knoll",
+          "whitelee",
+          "moray-east"
+        ]
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-10-26",
+      "weekday": "Monday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 15.9,
+        "at_top": false
+      },
+      "work": {
+        "headline": "4 of 13 sites look calm",
+        "calm": 4,
+        "check": 8,
+        "windy": 1
+      },
+      "storms": {
+        "headline": "Strong gale possible near Moray East",
+        "level": "strong_gale",
+        "site_ids": [
+          "moray-east"
+        ]
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-10-27",
+      "weekday": "Tuesday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 17.6,
+        "at_top": false
+      },
+      "work": {
+        "headline": "1 of 13 sites look calm",
+        "calm": 1,
+        "check": 4,
+        "windy": 8
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "weekday": "Wednesday",
+      "confidence": "rough",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 14.1,
+        "at_top": false
+      },
+      "work": {
+        "headline": "5 of 13 sites look calm",
+        "calm": 5,
+        "check": 7,
+        "windy": 1
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "weekday": "Thursday",
+      "confidence": "rough",
+      "power": {
+        "headline": "Low wind power",
+        "level": "low",
+        "gw": 3.9,
+        "at_top": false
+      },
+      "work": {
+        "headline": "13 of 13 sites look calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible calm spell",
+        "kind": "calm"
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "weekday": "Friday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Medium wind power",
+        "level": "medium",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 11,
+        "check": 2,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-10-31",
+      "weekday": "Saturday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Low wind power",
+        "level": "low",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible calm spell",
+        "kind": "calm"
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "weekday": "Sunday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Low wind power",
+        "level": "low",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible calm spell",
+        "kind": "calm"
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "weekday": "Monday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Low wind power",
+        "level": "low",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible calm spell",
+        "kind": "calm"
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "weekday": "Tuesday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Low wind power",
+        "level": "low",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible calm spell",
+        "kind": "calm"
+      }
+    }
+  ]
+}

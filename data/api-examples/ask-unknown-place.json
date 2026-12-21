@@ -1,0 +1,12 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": null,
+  "date": null,
+  "answer": "We do not have that place on our list.",
+  "reason": "We only cover 13 wind farm sites. The closest one we have is Moray East.",
+  "confidence": null,
+  "suggestions": [
+    "Can we work at Moray East tomorrow?"
+  ]
+}

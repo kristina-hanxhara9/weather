@@ -1,0 +1,14 @@
+{
+  "understood": false,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "Sorry, we did not understand that.",
+  "reason": "Try one of these questions.",
+  "confidence": null,
+  "suggestions": [
+    "Can we work at Hornsea tomorrow?",
+    "How much wind power will the UK make on Wednesday?",
+    "Is a storm coming?"
+  ]
+}

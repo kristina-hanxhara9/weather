@@ -1,0 +1,268 @@
+{
+  "run": "2026-12-21T12:00:00Z",
+  "built": "2026-12-21T21:27:20Z",
+  "stale": false,
+  "sentence": "A windy week ahead.",
+  "days": [
+    {
+      "date": "2026-12-21",
+      "weekday": "Monday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 13.1,
+        "at_top": false
+      },
+      "work": {
+        "headline": "8 of 13 sites look calm",
+        "calm": 8,
+        "check": 5,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "weekday": "Tuesday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 11.4,
+        "at_top": false
+      },
+      "work": {
+        "headline": "5 of 13 sites look calm",
+        "calm": 5,
+        "check": 8,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "weekday": "Wednesday",
+      "confidence": "good",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 15.2,
+        "at_top": false
+      },
+      "work": {
+        "headline": "1 of 13 sites look calm",
+        "calm": 1,
+        "check": 10,
+        "windy": 2
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "weekday": "Thursday",
+      "confidence": "rough",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 17.2,
+        "at_top": false
+      },
+      "work": {
+        "headline": "3 of 13 sites look calm",
+        "calm": 3,
+        "check": 9,
+        "windy": 1
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "weekday": "Friday",
+      "confidence": "rough",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": 16.5,
+        "at_top": false
+      },
+      "work": {
+        "headline": "3 of 13 sites look calm",
+        "calm": 3,
+        "check": 9,
+        "windy": 1
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "Saturday",
+      "confidence": "hint",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "No site looks calm",
+        "calm": 0,
+        "check": 4,
+        "windy": 9
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "weekday": "Sunday",
+      "confidence": "hint",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "A few sites may be calm",
+        "calm": 2,
+        "check": 3,
+        "windy": 8
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "weekday": "Monday",
+      "confidence": "hint",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "A few sites may be calm",
+        "calm": 3,
+        "check": 10,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "weekday": "Tuesday",
+      "confidence": "hint",
+      "power": {
+        "headline": "High wind power",
+        "level": "high",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "A few sites may be calm",
+        "calm": 4,
+        "check": 9,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "No calm spell in sight",
+        "kind": null
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "weekday": "Wednesday",
+      "confidence": "hint",
+      "power": {
+        "headline": "Medium wind power",
+        "level": "medium",
+        "gw": null,
+        "at_top": false
+      },
+      "work": {
+        "headline": "Many sites may be calm",
+        "calm": 13,
+        "check": 0,
+        "windy": 0
+      },
+      "storms": {
+        "headline": "No storms in sight",
+        "level": null,
+        "site_ids": []
+      },
+      "calm": {
+        "headline": "Possible cold and calm spell",
+        "kind": "cold_calm"
+      }
+    }
+  ]
+}

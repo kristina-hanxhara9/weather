@@ -1,0 +1,1033 @@
+{
+  "run": "2026-12-21T12:00:00Z",
+  "limit": 8,
+  "sites": [
+    {
+      "id": "hornsea",
+      "name": "Hornsea",
+      "kind": "offshore",
+      "lat": 53.9,
+      "lon": 1.75,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 8.0,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.7,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 10.8,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "windy",
+          "wind": 12.1,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 10.8,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "triton-knoll",
+      "name": "Triton Knoll",
+      "kind": "offshore",
+      "lat": 53.5,
+      "lon": 0.8,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": 9.3,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.7,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 9.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 10.6,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 9.9,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "east-anglia-one",
+      "name": "East Anglia ONE",
+      "kind": "offshore",
+      "lat": 52.23,
+      "lon": 2.49,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 6.4,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 10.0,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 9.5,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 10.5,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 10.2,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "london-array",
+      "name": "London Array",
+      "kind": "offshore",
+      "lat": 51.63,
+      "lon": 1.5,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 6.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.8,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 8.7,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 10.0,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 8.9,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "walney",
+      "name": "Walney",
+      "kind": "offshore",
+      "lat": 54.05,
+      "lon": -3.6,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": 11.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "windy",
+          "wind": 13.6,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 11.4,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "windy",
+          "wind": 13.0,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "gwynt-y-mor",
+      "name": "Gwynt y Mor",
+      "kind": "offshore",
+      "lat": 53.45,
+      "lon": -3.58,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": 8.3,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.4,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 11.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 10.7,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 11.1,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "moray-east",
+      "name": "Moray East",
+      "kind": "offshore",
+      "lat": 58.17,
+      "lon": -2.7,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": 11.8,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 10.0,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 11.2,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 10.7,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 10.7,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "neart-na-gaoithe",
+      "name": "Neart na Gaoithe",
+      "kind": "offshore",
+      "lat": 56.27,
+      "lon": -2.32,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 7.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": 7.6,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "windy",
+          "wind": 14.3,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 9.7,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 11.4,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "rampion",
+      "name": "Rampion",
+      "kind": "offshore",
+      "lat": 50.67,
+      "lon": -0.27,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": 10.2,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": 9.1,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 9.4,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 11.6,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 10.1,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "windy",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "whitelee",
+      "name": "Whitelee",
+      "kind": "onshore",
+      "lat": 55.68,
+      "lon": -4.23,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 4.5,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": 3.6,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 9.5,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "calm",
+          "wind": 7.9,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "calm",
+          "wind": 7.8,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "crystal-rig",
+      "name": "Crystal Rig",
+      "kind": "onshore",
+      "lat": 55.9,
+      "lon": -2.5,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 4.0,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": 5.8,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 11.6,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "check",
+          "wind": 9.2,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "check",
+          "wind": 9.6,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "kilgallioch",
+      "name": "Kilgallioch",
+      "kind": "onshore",
+      "lat": 55.07,
+      "lon": -4.83,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 3.4,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": 5.6,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "check",
+          "wind": 8.2,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "calm",
+          "wind": 5.9,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "calm",
+          "wind": 7.0,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    },
+    {
+      "id": "pen-y-cymoedd",
+      "name": "Pen y Cymoedd",
+      "kind": "onshore",
+      "lat": 51.7,
+      "lon": -3.6,
+      "days": [
+        {
+          "date": "2026-12-21",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": 4.9,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-22",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": 4.5,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-23",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": 5.2,
+          "confidence": "good"
+        },
+        {
+          "date": "2026-12-24",
+          "weekday": "Thursday",
+          "status": "calm",
+          "wind": 5.9,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-25",
+          "weekday": "Friday",
+          "status": "calm",
+          "wind": 6.2,
+          "confidence": "rough"
+        },
+        {
+          "date": "2026-12-26",
+          "weekday": "Saturday",
+          "status": "check",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-27",
+          "weekday": "Sunday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-28",
+          "weekday": "Monday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-29",
+          "weekday": "Tuesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        },
+        {
+          "date": "2026-12-30",
+          "weekday": "Wednesday",
+          "status": "calm",
+          "wind": null,
+          "confidence": "hint"
+        }
+      ]
+    }
+  ]
+}

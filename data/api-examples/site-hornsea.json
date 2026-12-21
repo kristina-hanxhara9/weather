@@ -1,0 +1,254 @@
+{
+  "run": "2026-12-21T12:00:00Z",
+  "limit": 8,
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
+  "id": "hornsea",
+  "name": "Hornsea",
+  "kind": "offshore",
+  "lat": 53.9,
+  "lon": 1.75,
+  "days": [
+    {
+      "date": "2026-12-21",
+      "weekday": "Monday",
+      "status": "calm",
+      "wind": 8.0,
+      "confidence": "good",
+      "steps": [
+        {
+          "time": "2026-12-21T12:00:00Z",
+          "wind": 8.0
+        },
+        {
+          "time": "2026-12-21T18:00:00Z",
+          "wind": 10.3
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "weekday": "Tuesday",
+      "status": "check",
+      "wind": 9.7,
+      "confidence": "good",
+      "steps": [
+        {
+          "time": "2026-12-22T00:00:00Z",
+          "wind": 7.5
+        },
+        {
+          "time": "2026-12-22T06:00:00Z",
+          "wind": 9.7
+        },
+        {
+          "time": "2026-12-22T12:00:00Z",
+          "wind": 8.3
+        },
+        {
+          "time": "2026-12-22T18:00:00Z",
+          "wind": 6.9
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "weekday": "Wednesday",
+      "status": "check",
+      "wind": 10.8,
+      "confidence": "good",
+      "steps": [
+        {
+          "time": "2026-12-23T00:00:00Z",
+          "wind": 6.9
+        },
+        {
+          "time": "2026-12-23T06:00:00Z",
+          "wind": 10.7
+        },
+        {
+          "time": "2026-12-23T12:00:00Z",
+          "wind": 10.8
+        },
+        {
+          "time": "2026-12-23T18:00:00Z",
+          "wind": 12.2
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "weekday": "Thursday",
+      "status": "windy",
+      "wind": 12.1,
+      "confidence": "rough",
+      "steps": [
+        {
+          "time": "2026-12-24T00:00:00Z",
+          "wind": 12.9
+        },
+        {
+          "time": "2026-12-24T06:00:00Z",
+          "wind": 12.1
+        },
+        {
+          "time": "2026-12-24T12:00:00Z",
+          "wind": 10.6
+        },
+        {
+          "time": "2026-12-24T18:00:00Z",
+          "wind": 10.1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "weekday": "Friday",
+      "status": "check",
+      "wind": 10.8,
+      "confidence": "rough",
+      "steps": [
+        {
+          "time": "2026-12-25T00:00:00Z",
+          "wind": 10.5
+        },
+        {
+          "time": "2026-12-25T06:00:00Z",
+          "wind": 10.8
+        },
+        {
+          "time": "2026-12-25T12:00:00Z",
+          "wind": 10.5
+        },
+        {
+          "time": "2026-12-25T18:00:00Z",
+          "wind": 9.4
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "weekday": "Saturday",
+      "status": "windy",
+      "wind": null,
+      "confidence": "hint",
+      "steps": [
+        {
+          "time": "2026-12-26T00:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-26T06:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-26T12:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-26T18:00:00Z",
+          "wind": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "weekday": "Sunday",
+      "status": "windy",
+      "wind": null,
+      "confidence": "hint",
+      "steps": [
+        {
+          "time": "2026-12-27T00:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-27T06:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-27T12:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-27T18:00:00Z",
+          "wind": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "weekday": "Monday",
+      "status": "check",
+      "wind": null,
+      "confidence": "hint",
+      "steps": [
+        {
+          "time": "2026-12-28T00:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-28T06:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-28T12:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-28T18:00:00Z",
+          "wind": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "weekday": "Tuesday",
+      "status": "check",
+      "wind": null,
+      "confidence": "hint",
+      "steps": [
+        {
+          "time": "2026-12-29T00:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-29T06:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-29T12:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-29T18:00:00Z",
+          "wind": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "weekday": "Wednesday",
+      "status": "calm",
+      "wind": null,
+      "confidence": "hint",
+      "steps": [
+        {
+          "time": "2026-12-30T00:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-30T06:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-30T12:00:00Z",
+          "wind": null
+        },
+        {
+          "time": "2026-12-30T18:00:00Z",
+          "wind": null
+        }
+      ]
+    }
+  ]
+}

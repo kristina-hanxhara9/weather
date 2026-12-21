@@ -1,0 +1,25 @@
+{
+  "run": "2026-10-25T00:00:00Z",
+  "spells": [
+    {
+      "kind": "calm",
+      "start": "2026-10-29T00:00:00Z",
+      "end": "2026-10-30T00:00:00Z",
+      "hours": 24,
+      "reaches_forecast_end": false,
+      "lowest_gw": 2.3,
+      "avg_temp_c": 10.0,
+      "confidence": "rough"
+    },
+    {
+      "kind": "calm",
+      "start": "2026-10-31T00:00:00Z",
+      "end": "2026-11-04T06:00:00Z",
+      "hours": 102,
+      "reaches_forecast_end": true,
+      "lowest_gw": null,
+      "avg_temp_c": null,
+      "confidence": "hint"
+    }
+  ]
+}

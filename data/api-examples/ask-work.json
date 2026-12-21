@@ -1,0 +1,13 @@
+{
+  "understood": true,
+  "topic": "work",
+  "place": {
+    "id": "hornsea",
+    "name": "Hornsea"
+  },
+  "date": "2026-12-24",
+  "answer": "It looks too windy at Hornsea on Thursday.",
+  "reason": "Wind is expected to reach about 12.1 m/s. Your limit is 8 m/s.",
+  "confidence": "rough",
+  "suggestions": []
+}

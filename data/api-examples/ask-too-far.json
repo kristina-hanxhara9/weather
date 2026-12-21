@@ -1,0 +1,12 @@
+{
+  "understood": true,
+  "topic": "power",
+  "place": null,
+  "date": null,
+  "answer": "We have no forecast for that day yet.",
+  "reason": "Our forecast ends on Wednesday 30 December.",
+  "confidence": null,
+  "suggestions": [
+    "How much wind power will the UK make tomorrow?"
+  ]
+}
