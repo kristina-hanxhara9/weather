@@ -26,6 +26,7 @@ WEEK = 7  # "this week" is the next 7 days we show
 
 FAR_REASON = "That day is too far ahead for an exact number."
 OLD_REASON = "This forecast is old, so we have no exact number."
+NO_WARNINGS = "We do not show official warnings."
 CANNOT_PROMISE = "We cannot promise that."
 
 
@@ -611,15 +612,15 @@ class Answers:
         """The last step that reaches gale strength, or None without a gale."""
         sites = [site] if site else self.forecast["sites"]
         gales = [
-            (s["time"], s["confidence"], place["name"])
+            (s["time"], place["name"])
             for place in sites
             for s in self.still_ahead(place["steps"])
             if rules.storm_level(s["max_near"])
         ]
         if not gales:
             return None
-        last = max(time for time, _, _ in gales)
-        names = [name for time, _, name in gales if time == last]
+        last = max(time for time, _ in gales)
+        names = [name for time, name in gales if time == last]
         date = last[:10]
         near = names[0] if len(names) == 1 else f"{len(names)} sites"
         who = f"{site['name']} does not reach" if site else "no site reaches"
@@ -628,14 +629,13 @@ class Answers:
             reason = "Our forecast ends there, so it may go on for longer."
         if not site:
             reason = f"It is near {near}. {reason}"
-        on_day = [rules.steps_on(place["steps"], date) for place in sites]
         return self.answer(
             "storms",
             f"The last gale we see{f' near {near}' if site else ''} is {self.day(date)}.",
             reason,
             site=site,
             date=date,
-            confidence=rules.least_sure([s for day in on_day for s in day]),
+            confidence="hint",  # it is also about every day after that one
             note=rules.STORM_NOTE,
         )
 
@@ -719,6 +719,14 @@ class Answers:
         question = read(text, self.forecast["sites"], self.today)
         if question is None:
             return self.not_understood()
+        answer = self.reply_to(question)
+        if question.promise and answer["confidence"]:
+            answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
+        if question.warning and answer["understood"]:
+            answer["reason"] = f"{NO_WARNINGS} {answer['reason']}"
+        return answer
+
+    def reply_to(self, question):
         topic, days = question.topic, question.days
         sites = [self.site(site_id) for site_id in question.sites]
         over = topic == "work" and rules.work_over(self.today.isoformat(), self.now)
@@ -757,7 +765,7 @@ class Answers:
         if question.storm_end and len(sites) < 2:
             end = self.storm_end(site)
             if end:
-                return self.with_promise(question, end)
+                return end
         far = days.far or any(d > last for d in dates)
         far = far or any(a > last for a, _ in ranges)
         if far and not named and not past:
@@ -784,11 +792,6 @@ class Answers:
             answer = self.storms(site, date, days.full)
         else:
             answer = self.calm(date, days.full)
-        return self.with_promise(question, answer)
-
-    def with_promise(self, question, answer):
-        if question.promise and answer["confidence"]:
-            answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
         return answer
 
 

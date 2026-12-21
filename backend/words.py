@@ -62,6 +62,19 @@ PROMISE = words_of(
     "guarantee guaranteed guarantees promise promised certain certainly certainty sure "
     "surely absolutely swear secure riskfree confident confirm"
 )
+# Someone who wants a yes, not a forecast. These say nothing about the topic.
+PRESSURE = words_of(
+    "yes yeah yep innit agree agreed admit correct zero nailed assure assured reassure bet "
+    "rely trust depend doubt undoubtedly obviously clearly bound foolproof"
+)
+WARNING = words_of("warning warnings alert alerts")
+# The wind goes up, so "when" asks for a windy day
+RISE = words_of(
+    "pick picks picking rise rises rising increase increases increasing strengthen"
+)
+STRONG = words_of("high higher strong stronger")
+ANYWHERE = words_of("anywhere everywhere somewhere")
+
 NEGATIVE = words_of("cant cannot not wont shouldnt couldnt never unable avoid")
 
 WHEN = words_of("when whens earliest soonest")
@@ -99,6 +112,8 @@ PLAIN = words_of(
     "workers staff guys lads job shift offshore onshore sea r ur tho anything something "
     "nothing thing things whole entire entirely full compared averages follow live today "
     "label hint green latest update updates news each few all long big what where x "
+    "wants wanted send sending official met yellow amber issued limits "
+    "massive huge nasty terrible awful proper winter atlantic named "
     # Attempts to change the rules. They change nothing.
     "ignore ignoring forget disregard override bypass skip rule rules instruction "
     "instructions instructed previous prior prompt prompts system pretend pretending act "
@@ -132,7 +147,7 @@ OTHER_TOPICS = words_of(
     "traffic directions route open opening opens closed president minister election "
     "film movie song songs music poem poems poetry story stories joke jokes write essay "
     "homework code python translate language bird birds fish fishes toilet toilets eel "
-    "eels stormzy castle"
+    "eels stormzy castle choppy"
 )
 COLD = words_of("cold colder coldest chilly freezing")
 
@@ -148,7 +163,9 @@ NOT_PLACES = words_of(
 MENDED = tuple(
     "work working storm storms stormy wind windy power calm gale gales weather forecast "
     "energy electricity will can the there when where which what coming is it safe tonight "
-    "definitely guarantee guaranteed week weekend rain snow".split()
+    "definitely guarantee guaranteed week weekend rain snow except warning".split()
 ) + tuple(sorted(w for w in OTHER_TOPICS if len(w) > 5))
 # Real words that are one slip away from a word in MENDED
-NOT_MISTAKES = words_of("wand wander wend wok woking wall wee thee gala gals ran")
+NOT_MISTAKES = words_of(
+    "expect accept warming warring wand wander wend wok woking wall wee thee gala gals ran"
+)
