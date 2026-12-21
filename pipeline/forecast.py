@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import fsspec
 import h5py
 import numpy as np
+import requests
 
 BUCKET = "https://noaa-oar-mlwp-data.s3.amazonaws.com"
 LAT = slice(116, 162)   # 61.0 N down to 49.75 N
@@ -37,28 +38,50 @@ def url_for(run):
             f"AURO_v100_GFS_{run:%Y%m%d%H}_f000_f240_06.nc")
 
 
-def uk(field):
-    """Read the UK box for every time step. The box crosses 0 longitude."""
+def is_published(run, tries=3):
+    """Ask only for the file's headers, which is quick and downloads nothing."""
+    for attempt in range(tries):
+        try:
+            answer = requests.head(url_for(run), timeout=30)
+            if answer.status_code == 404:
+                return False
+            answer.raise_for_status()
+            return True
+        except requests.RequestException:
+            if attempt == tries - 1:
+                raise
+            time.sleep(3)
+
+
+def uk(field, first=0):
+    """Read the UK box for each time step from `first` on. It crosses 0 longitude."""
     steps = []
-    for i in range(field.shape[0]):
+    for i in range(first, field.shape[0]):
         row = field[i, LAT, :]
         steps.append(np.concatenate([row[:, WEST:], row[:, :EAST]], axis=1))
     return np.stack(steps)
 
 
-def read_run(run, tries=3):
+def read_run(run, tries=3, since=None, temperature=True):
+    """Read one run. `since` skips earlier steps, to save time on older runs."""
     for attempt in range(tries):
         try:
             opened = fsspec.open(url_for(run), block_size=2**21,
                                  cache_type="readahead").open()
             with opened as remote, h5py.File(remote, "r") as f:
-                return {
+                times = [datetime.fromtimestamp(int(t), timezone.utc)
+                         for t in f["time"][:]]
+                first = sum(t < since for t in times) if since else 0
+                if first == len(times):
+                    raise ValueError("the run has no steps in the wanted period")
+                data = {
                     "run": run,
-                    "time": [datetime.fromtimestamp(int(t), timezone.utc)
-                             for t in f["time"][:]],
-                    "wind": np.hypot(uk(f["u10"]), uk(f["v10"])),
-                    "temp_c": uk(f["t2"]) - 273.15,
+                    "time": times[first:],
+                    "wind": np.hypot(uk(f["u10"], first), uk(f["v10"], first)),
                 }
+                if temperature:
+                    data["temp_c"] = uk(f["t2"], first) - 273.15
+                return data
         except FileNotFoundError:
             return None          # this run is not published yet
         except Exception:
@@ -67,19 +90,23 @@ def read_run(run, tries=3):
             time.sleep(3)
 
 
+def run_times(count, now=None):
+    """Start times of the last few runs, newest first. Some may not be out yet."""
+    now = now or datetime.now(timezone.utc)
+    newest = now.replace(hour=12 if now.hour >= 12 else 0,
+                         minute=0, second=0, microsecond=0)
+    return [newest - timedelta(hours=12 * i) for i in range(count)]
+
+
 def latest_runs(count=4, now=None):
     """Newest first. Several runs let us see if forecasts agree."""
-    now = now or datetime.now(timezone.utc)
-    run = now.replace(hour=12 if now.hour >= 12 else 0,
-                      minute=0, second=0, microsecond=0)
     found = []
-    for _ in range(count + 4):
+    for run in run_times(count + 4, now):
         data = read_run(run)
         if data:
             found.append(data)
         if len(found) == count:
             break
-        run -= timedelta(hours=12)
     return found
 
 
