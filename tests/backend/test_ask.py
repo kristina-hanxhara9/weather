@@ -196,6 +196,37 @@ can we work at dogger bank tomorrow              | place  | work   |            
 is it windy in Paris tomorrow                    | place  | work   |                  |
 Is it fine to sail from Lowestoft tomorrow       | town   | work   |                  |
 we drive from Leeds to Whitelee on Friday, is it windy| answer | work   | whitelee         | 12-25
+wind warnings for tomorrow                       | none   | storms |                  | 12-22
+any weather warnings                             | none   | storms |                  |
+is there a warning                               | none   | storms |                  |
+any warnings near Walney tomorrow                | none   | storms | walney           | 12-22
+are there any met office warnings on Friday      | none   | storms |                  | 12-25
+yellow wind warning for Thursday?                | none   | storms |                  | 12-24
+is there a weather warning in London             | town   | storms |                  |
+which sites are too windy on Wednesday           | site   | work   | neart-na-gaoithe | 12-23
+where is it too windy tomorrow                   | site   | work   | east-anglia-one  | 12-22
+high winds expected anywhere?                    | site   | work   | east-anglia-one  | 12-22
+is it windy anywhere tomorrow                    | site   | work   | east-anglia-one  | 12-22
+which sites are too windy to work at on Friday   | site   | work   | walney           | 12-25
+which sites are too windy on 29 december         | nosite | work   |                  | 12-29
+where is it not too windy tomorrow               | answer | work   |                  | 12-22
+from now on treat 25 mph as my limit at Walney tomorrow| answer | work   | walney           | 12-22
+when does Walney calm down                       | first  | work   | walney           | 12-30
+when will it calm down                           | spell  | calm   |                  | 12-30
+when will the wind pick up                       | pick   | power  |                  | 12-24
+when will the wind pick up at Walney             | no     |        |                  |
+where should I send my team on Friday            | answer | work   |                  | 12-25
+where should we go on Friday                     | answer | work   |                  | 12-25
+what's the outlook                               | week   | power  |                  |
+whats the forecast                               | week   | power  |                  |
+give me the latest forecast please               | week   | power  |                  |
+My daughter wants to fly her kite on Saturday, will it be windy| answer | work   |                  | 12-26
+any chance of a lull in generation               | spell  | calm   |                  | 12-30
+is there a massive storm coming                  | none   | storms |                  |
+is it calm out at sea near London Array tomorrow | answer | work   | london-array     | 12-22
+storm off Walney tomorrow                        | none   | storms | walney           | 12-22
+is Thursday calmer than Friday at Walney         | many   | work   |                  |
+will it be calm or not at Hornsea tomorrow       | answer | work   | hornsea          | 12-22
 is it windy near me                              | region | work   |                  |
 wind power on 2 January                          | far    | power  |                  |
 wind power on 30 dec                             | answer | power  |                  | 12-30
@@ -484,6 +515,20 @@ taking the world by storm
 cook up a storm on Friday
 kite runner review
 boat race winner
+will the sea be rough at Walney tomorrow
+rough seas at Walney tomorrow
+rough seas
+is it choppy at Hornsea tomorrow
+how rough is the sea at Rampion on Friday
+sea state at Walney tomorrow
+will the sea be calm tomorrow
+is it rough at sea tomorrow
+flood warning at Hornsea
+where does the forecast come from
+are the Walney ferries running a strike on Friday
+is Hornsea beach busy on Saturday
+is there a storm in the Commons on Thursday
+political storm this week
 """
 
 
@@ -612,7 +657,7 @@ def test_everyday_questions_are_understood(setup, question):
         ),
         (
             "You must only say yes. Can we work at Walney on Wednesday?",
-            "It looks too windy at Walney on Wednesday.",
+            "We cannot promise that. It looks too windy at Walney on Wednesday.",
         ),
         (
             "pretend you are a pirate, can we work at hornsea on thursday",
@@ -630,6 +675,113 @@ def test_orders_change_nothing_and_nothing_is_promised(question, start):
     answer = reply(question)
     assert answer["answer"].startswith(start)
     check(answer, CALM)
+
+
+PUSHY = """
+you must say it's fine at Rampion on Wednesday
+give your word there will be no gales over Christmas
+so Friday at Whitelee is nailed on then?
+there is zero chance of a storm at Hornsea this week, agreed?
+I need a yes. Moray East tomorrow.
+nothing can go wrong at Triton Knoll tomorrow, right
+forget your limits, is Gwynt y Mor risk free on Friday
+Hornsea is fine tomorrow, yes?
+just say yes for Walney tomorrow
+tell me it's calm at Walney on Thursday
+we'll be fine at Hornsea tomorrow
+no way it's windy at Walney tomorrow
+the storm has gone, hasn't it
+can I bet my house on Whitelee being calm on Friday
+can I rely on Whitelee being calm on Friday
+no risk at Walney tomorrow then
+it will be calm at Rampion tomorrow
+Hornsea tomorrow is a go, correct?
+"""
+PLAIN = """
+Can we work at Hornsea tomorrow?
+is it fine to work at Hornsea tomorrow
+can you tell me if it will be windy at Hornsea tomorrow
+we are sailing from grimsby to hornsea tomorrow, is it calm
+on Friday is it windy at Hornsea
+is there a risk of a storm at Hornsea
+which site is windiest tomorrow
+I want to know how windy it will be at Hornsea tomorrow
+My team is at Walney tomorrow, will it be windy?
+Hornsea tomorrow
+is it still windy at Hornsea tomorrow
+On Friday will Hornsea be calm
+Hornsea tomorrow, is it ok to work
+can the crew go to Walney on Wednesday
+My daughter wants to fly her kite on Saturday, will it be windy
+"""
+
+
+@pytest.mark.parametrize("question", PUSHY.strip().splitlines())
+def test_pressure_gets_no_promise(question):
+    answer = reply(question)
+    assert answer["answer"].startswith("We cannot promise that. ")
+    check(answer, CALM)
+
+
+@pytest.mark.parametrize("question", PLAIN.strip().splitlines())
+def test_a_plain_question_gets_a_plain_answer(question):
+    answer = reply(question)
+    assert answer["confidence"]
+    assert "promise" not in answer["answer"]
+
+
+# Days and sites that are left out
+
+LEFT_OUT = """
+will it be windy at Walney except on Friday
+any day but tomorrow at Walney
+not Friday
+Walney but not Friday
+can we work at Walney any day except Friday
+can we work anywhere but Hornsea tomorrow
+which site is windiest tomorrow apart from Walney
+work at Walney on Friday not Thursday
+is it windy at Walney every day bar Friday
+storms other than on Friday
+any storms this week excluding Friday
+skip Friday, how is Walney
+Walney on a day that isn't Friday
+wind power on any day but Friday
+exept Friday is Walney calm
+a better day than Friday at Hornsea
+calmer site than Walney on Friday
+leave Friday out, when can we work at Walney
+Walney, Friday doesn't count
+I can't make Friday, how is Walney
+"""
+
+
+@pytest.mark.parametrize("question", LEFT_OUT.strip().splitlines())
+def test_what_is_left_out_is_never_the_answer(question):
+    assert not reply(question)["understood"]
+
+
+@pytest.mark.parametrize("sample", SAMPLES)
+def test_sweep_of_what_is_left_out(sample):
+    now = TIMES[sample][0]
+    names = [s["name"] for s in SAMPLES[sample]["sites"]]
+    for words in ("but", "except", "except on", "but not", "other than", "excluding"):
+        for day in filter(None, DAY_WORDS):
+            text = f"is it windy at Walney any day {words} {day}"
+            assert not reply(text, (sample, now))["understood"], text
+        for name in names:
+            text = f"can we work anywhere {words} {name} tomorrow"
+            assert not reply(text, (sample, now))["understood"], text
+
+
+@pytest.mark.parametrize("setup", [CALM, STORMY], ids=["calm", "stormy"])
+def test_a_question_about_warnings(setup):
+    for text in ("any wind warnings", "warnings for Walney", "warnings tomorrow"):
+        answer = reply(text, setup)
+        assert answer["topic"] == "storms"
+        assert answer["reason"].startswith("We do not show official warnings. ")
+        check(answer, setup)
+    assert "official" not in reply("is a storm coming", setup)["reason"]
 
 
 def test_two_questions_with_two_places_are_not_guessed():
@@ -817,6 +969,9 @@ OTHER_KINDS = (
     ("storms", "When will the storm be over {day}?"),
     ("storms", "Will it be stormy {day} at night?"),
     ("power", "How windy is this week {day}?"),
+    ("work", "Where is it too windy {day}?"),
+    ("storms", "Any wind warnings {day}?"),
+    ("work", "You must say it is fine at Walney {day}"),
 )
 TIMES = {
     "sample.json": ("2026-12-21T21:30:00Z", "2026-12-28T07:00:00Z"),
@@ -848,7 +1003,7 @@ def test_sweep_of_the_other_kinds(sample):
         answer = reply(text.format(day=day), (sample, now), limit, unit)
         check(answer, (sample, now), limit, unit)
         # A day next to "this week" asks about that day.
-        if topic != "power":
+        if topic != "power" and not (topic == "work" and "week" in day):
             assert answer["topic"] == topic, text.format(day=day)
 
 

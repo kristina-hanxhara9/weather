@@ -26,6 +26,7 @@ WEEK = 7  # "this week" is the next 7 days we show
 
 FAR_REASON = "That day is too far ahead for an exact number."
 OLD_REASON = "This forecast is old, so we have no exact number."
+NO_WARNINGS = "We do not show official warnings."
 CANNOT_PROMISE = "We cannot promise that."
 
 
@@ -719,6 +720,14 @@ class Answers:
         question = read(text, self.forecast["sites"], self.today)
         if question is None:
             return self.not_understood()
+        answer = self.reply_to(question)
+        if question.promise and answer["confidence"]:
+            answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
+        if question.warning and answer["understood"]:
+            answer["reason"] = f"{NO_WARNINGS} {answer['reason']}"
+        return answer
+
+    def reply_to(self, question):
         topic, days = question.topic, question.days
         sites = [self.site(site_id) for site_id in question.sites]
         over = topic == "work" and rules.work_over(self.today.isoformat(), self.now)
@@ -757,7 +766,7 @@ class Answers:
         if question.storm_end and len(sites) < 2:
             end = self.storm_end(site)
             if end:
-                return self.with_promise(question, end)
+                return end
         far = days.far or any(d > last for d in dates)
         far = far or any(a > last for a, _ in ranges)
         if far and not named and not past:
@@ -784,11 +793,6 @@ class Answers:
             answer = self.storms(site, date, days.full)
         else:
             answer = self.calm(date, days.full)
-        return self.with_promise(question, answer)
-
-    def with_promise(self, question, answer):
-        if question.promise and answer["confidence"]:
-            answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
         return answer
 
 
