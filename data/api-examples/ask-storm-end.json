@@ -6,7 +6,7 @@
   "answer": "The last gale we see is tomorrow.",
   "reason": "It is near Moray East. After that, no site reaches gale strength.",
   "values": {},
-  "confidence": "good",
+  "confidence": "hint",
   "note": "These are averages over a large area. Real gusts will be higher.",
   "suggestions": []
 }
