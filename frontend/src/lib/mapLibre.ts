@@ -11,6 +11,7 @@ import {
   type FilterSpecification,
   type LayerSpecification,
   type StyleSpecification,
+  type SymbolLayerSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -73,6 +74,42 @@ const OUR_AREA: GeoJSON.Polygon = {
 };
 const NEAR_US: FilterSpecification = ["within", OUR_AREA];
 
+/**
+ * Zoomed out, the tiles hold only a few names and Dublin comes before most UK towns.
+ * So we place the main ones ourselves, in this order. The places are the same as in the tiles.
+ */
+const MAIN_TOWNS: [name: string, lon: number, lat: number][] = [
+  ["London", -0.13, 51.51],
+  ["Birmingham", -1.9, 52.48],
+  ["Glasgow", -4.25, 55.86],
+  ["Belfast", -5.93, 54.6],
+  ["Manchester", -2.24, 53.48],
+  ["Cardiff", -3.18, 51.48],
+  ["Dublin", -6.26, 53.35],
+];
+const mainTowns: GeoJSON.FeatureCollection = {
+  type: "FeatureCollection",
+  features: MAIN_TOWNS.map(([name, lon, lat], order) => ({
+    type: "Feature",
+    properties: { name, order },
+    geometry: { type: "Point", coordinates: [lon, lat] },
+  })),
+};
+
+const NAME_LAYOUT = {
+  "text-font": ["Noto Sans Regular"],
+  "text-size": ["step", ["zoom"], 12, 3.9, 13],
+  "text-padding": 2,
+  // A name that would sit under a dot moves a little, or else to the west of its town. Going west keeps
+  // Glasgow in Scotland and Cardiff in Wales. If there is no room, the name is left out.
+  // prettier-ignore
+  "text-variable-anchor-offset": [
+    "center", [0, 0], "center", [0.8, 0], "center", [-0.8, 0], "center", [1, 0.25], "center", [1.6, 0],
+    "center", [-1.6, 0], "right", [-1.5, 0], "right", [-2.1, 0], "right", [-2.6, 0],
+  ],
+} satisfies SymbolLayerSpecification["layout"];
+const NAME_PAINT = { "text-color": "#4a6470", "text-halo-color": "#fdf8ea", "text-halo-width": 1.5 };
+
 const tileLayers: LayerSpecification[] = [
   {
     id: "lakes",
@@ -105,32 +142,35 @@ const tileLayers: LayerSpecification[] = [
     type: "symbol",
     source: "tiles",
     "source-layer": "place",
+    minzoom: 5,
     filter: [
       "all",
       ["==", ["get", "class"], "city"],
       ["<=", ["get", "rank"], ["step", ["zoom"], 6, 5.5, 9, 6.5, 14]],
       NEAR_US,
     ],
-    layout: {
-      "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
-      "text-font": ["Noto Sans Regular"],
-      "text-size": 13,
-      "text-padding": 4,
-      // A name that would sit under a dot moves a little, then to another side. If there is no room, it is left out.
-      // prettier-ignore
-      "text-variable-anchor-offset": [
-        "center", [0, 0], "left", [-1.5, 0], "right", [1.5, 0],
-        "top", [0, 1.1], "bottom", [0, -1.1], "right", [-1.5, 0], "left", [1.5, 0],
-      ],
-    },
-    paint: { "text-color": "#4a6470", "text-halo-color": "#fdf8ea", "text-halo-width": 1.5 },
+    layout: { ...NAME_LAYOUT, "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]] },
+    paint: NAME_PAINT,
+  },
+  {
+    id: "main-towns",
+    type: "symbol",
+    source: "main-towns",
+    maxzoom: 5,
+    layout: { ...NAME_LAYOUT, "text-field": ["get", "name"], "symbol-sort-key": ["get", "order"] },
+    paint: NAME_PAINT,
   },
   {
     // See through squares under our own dots. The top layer gets its place first, so names keep off them.
     id: "dots",
     type: "symbol",
     source: "dots",
-    layout: { "icon-image": "dot", "icon-allow-overlap": true, "icon-padding": 0 },
+    layout: {
+      "icon-image": "dot",
+      "icon-size": ["step", ["zoom"], 0.88, 3.9, 1],
+      "icon-allow-overlap": true,
+      "icon-padding": 0,
+    },
   },
 ];
 
@@ -139,7 +179,8 @@ export interface MapHandle {
   zoomIn: () => void;
   zoomOut: () => void;
   goHome: (view: View) => void;
-  panTo: (lon: number, lat: number) => void;
+  /** Slides the map to a place, then calls back when it is still. */
+  panTo: (lon: number, lat: number, done: () => void) => void;
   /** Keeps town names away from these points on the screen. */
   keepClear: (points: Point[]) => void;
   destroy: () => void;
@@ -195,7 +236,11 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
       map.setMinZoom(next.zoom);
       map.jumpTo({ center: next.center, zoom: next.zoom });
     },
-    panTo: (lon, lat) => map.panTo([lon, lat], { duration }),
+    panTo: (lon, lat, done) => {
+      map.stop();
+      map.once("moveend", done);
+      map.panTo([lon, lat], { duration });
+    },
     keepClear: (points) =>
       map.getSource<GeoJSONSource>("dots")?.setData({
         type: "FeatureCollection",
@@ -219,6 +264,7 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
     ready = true;
     onReady(handle);
     map.addImage("dot", { width: DOT, height: DOT, data: new Uint8Array(DOT * DOT * 4) });
+    map.addSource("main-towns", { type: "geojson", data: mainTowns });
     map.addSource("tiles", { type: "vector", url: TILES });
     for (const layer of tileLayers) map.addLayer(layer);
   });
