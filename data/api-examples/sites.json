@@ -1,6 +1,7 @@
 {
   "run": "2026-12-21T12:00:00Z",
   "limit": 8,
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "sites": [
     {
       "id": "hornsea",

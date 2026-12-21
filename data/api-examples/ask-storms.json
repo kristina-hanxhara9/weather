@@ -1,0 +1,12 @@
+{
+  "understood": true,
+  "topic": "storms",
+  "place": null,
+  "date": null,
+  "answer": "No storms in sight.",
+  "reason": "No site reaches gale strength in the next 10 days.",
+  "values": {},
+  "confidence": "hint",
+  "note": "These are averages over a large area. Real gusts will be higher.",
+  "suggestions": []
+}

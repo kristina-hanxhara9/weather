@@ -3,6 +3,7 @@
   "built": "2026-10-25T08:30:00Z",
   "stale": false,
   "sentence": "A windy start, calmer from Thursday.",
+  "work_note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "days": [
     {
       "date": "2026-10-25",
@@ -16,6 +17,7 @@
       },
       "work": {
         "headline": "No site looks calm",
+        "over": false,
         "calm": 0,
         "check": 1,
         "windy": 12
@@ -24,17 +26,17 @@
         "headline": "Strong gale possible near 11 sites",
         "level": "strong_gale",
         "site_ids": [
-          "crystal-rig",
-          "gwynt-y-mor",
           "hornsea",
-          "kilgallioch",
-          "neart-na-gaoithe",
-          "walney",
-          "east-anglia-one",
-          "rampion",
           "triton-knoll",
+          "east-anglia-one",
+          "walney",
+          "gwynt-y-mor",
+          "moray-east",
+          "neart-na-gaoithe",
+          "rampion",
           "whitelee",
-          "moray-east"
+          "crystal-rig",
+          "kilgallioch"
         ]
       },
       "calm": {
@@ -54,13 +56,14 @@
       },
       "work": {
         "headline": "4 of 13 sites look calm",
+        "over": false,
         "calm": 4,
         "check": 8,
         "windy": 1
       },
       "storms": {
-        "headline": "Strong gale possible near Moray East",
-        "level": "strong_gale",
+        "headline": "Gale possible near Moray East",
+        "level": "gale",
         "site_ids": [
           "moray-east"
         ]
@@ -81,7 +84,8 @@
         "at_top": false
       },
       "work": {
-        "headline": "1 of 13 sites look calm",
+        "headline": "1 of 13 sites looks calm",
+        "over": false,
         "calm": 1,
         "check": 4,
         "windy": 8
@@ -108,6 +112,7 @@
       },
       "work": {
         "headline": "5 of 13 sites look calm",
+        "over": false,
         "calm": 5,
         "check": 7,
         "windy": 1
@@ -134,6 +139,7 @@
       },
       "work": {
         "headline": "13 of 13 sites look calm",
+        "over": false,
         "calm": 13,
         "check": 0,
         "windy": 0
@@ -160,9 +166,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 11,
-        "check": 2,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -186,9 +193,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 13,
-        "check": 0,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -212,9 +220,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 13,
-        "check": 0,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -238,9 +247,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 13,
-        "check": 0,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -264,9 +274,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 13,
-        "check": 0,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",

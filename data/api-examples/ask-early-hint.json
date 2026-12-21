@@ -6,8 +6,10 @@
     "name": "Hornsea"
   },
   "date": "2026-12-28",
-  "answer": "Check first at Hornsea on Monday 28 December.",
+  "answer": "It may be breezy at Hornsea on Monday 28 December. Check first.",
   "reason": "That day is too far ahead for an exact number.",
+  "values": {},
   "confidence": "hint",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "suggestions": []
 }

@@ -5,7 +5,7 @@
       "kind": "cold_calm",
       "start": "2026-12-30T12:00:00Z",
       "end": "2026-12-31T18:00:00Z",
-      "hours": 30,
+      "hours": null,
       "reaches_forecast_end": true,
       "lowest_gw": null,
       "avg_temp_c": null,

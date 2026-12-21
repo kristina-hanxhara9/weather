@@ -15,7 +15,7 @@
       "kind": "calm",
       "start": "2026-10-31T00:00:00Z",
       "end": "2026-11-04T06:00:00Z",
-      "hours": 102,
+      "hours": null,
       "reaches_forecast_end": true,
       "lowest_gw": null,
       "avg_temp_c": null,

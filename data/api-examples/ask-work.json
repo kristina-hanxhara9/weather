@@ -7,7 +7,12 @@
   },
   "date": "2026-12-24",
   "answer": "It looks too windy at Hornsea on Thursday.",
-  "reason": "Wind is expected to reach about 12.1 m/s. Your limit is 8 m/s.",
+  "reason": "Wind is expected to reach about 27 mph. Your limit is 18 mph.",
+  "values": {
+    "wind": 12.1,
+    "limit": 8
+  },
   "confidence": "rough",
+  "note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "suggestions": []
 }

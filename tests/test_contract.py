@@ -47,9 +47,10 @@ def test_early_hints_have_no_exact_numbers(path):
     for item in everything(json.loads(path.read_text(encoding="utf-8"))):
         if item.get("confidence") == "hint":
             for part in everything(item):
-                for key in ("gw", "wind", "peak_wind", "lowest_gw", "avg_temp_c"):
+                for key in ("gw", "wind", "peak_wind", "lowest_gw", "avg_temp_c",
+                            "hours", "check", "windy"):
                     assert part.get(key) is None
-            assert not any(c.isdigit() for c in item.get("reason", ""))
+            assert not item.get("values")
 
 
 @pytest.mark.parametrize("example_name, sample", [
@@ -86,3 +87,44 @@ def test_storms_come_from_the_sample():
         peak = steps_on(sites[storm["site_id"]], storm["peak_time"])[0]
         assert (storm["peak_wind"], storm["agree"], storm["runs"]) == (
             peak["max_near"], peak["gale_agree"], peak["gale_runs"])
+
+
+@pytest.mark.parametrize("suffix, sample", [
+    ("", "sample.json"), ("-stormy", "sample-storm.json")])
+def test_overview_storms_use_only_that_days_steps(suffix, sample):
+    sites = load(sample)["sites"]
+    for day in example("overview" + suffix)["days"]:
+        strongest = {s["id"]: max(x["max_near"] for x in steps_on(s["steps"], day["date"]))
+                     for s in sites}
+        top = max(strongest.values())
+        level = ("storm" if top >= 24.5 else "strong_gale" if top >= 20.8
+                 else "gale" if top >= 17.2 else None)
+        assert day["storms"]["level"] == level
+        assert day["storms"]["site_ids"] == [k for k, v in strongest.items() if v >= 17.2]
+
+
+def test_overview_work_counts_match_the_sites():
+    sites = example("sites")["sites"]
+    for i, day in enumerate(example("overview")["days"]):
+        for status in ("calm", "check", "windy"):
+            count = sum(s["days"][i]["status"] == status for s in sites)
+            assert day["work"][status] in ((None,) if day["confidence"] == "hint" else (count,))
+
+
+@pytest.mark.parametrize("suffix, sample", [
+    ("", "sample.json"), ("-stormy", "sample-storm.json")])
+def test_calm_spells_stay_under_the_limit(suffix, sample):
+    uk = load(sample)["uk"]
+    spells = example("calm" + suffix)["spells"]
+    assert spells
+    for spell in spells:
+        inside = [s for s in uk if spell["start"] <= s["time"] < spell["end"]]
+        assert len(inside) >= 4 and all(s["gw"] < 5 for s in inside)
+        cold = sum(s["temp_c"] for s in inside) / len(inside) < 3
+        assert spell["kind"] == ("cold_calm" if cold else "calm")
+        assert spell["lowest_gw"] in (None, min(s["gw"] for s in inside))
+
+
+def test_nothing_says_safe():
+    for path in EXAMPLES:
+        assert "safe" not in path.read_text(encoding="utf-8").lower()

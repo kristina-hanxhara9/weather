@@ -5,10 +5,12 @@
   "date": null,
   "answer": "Sorry, we did not understand that.",
   "reason": "Try one of these questions.",
+  "values": {},
   "confidence": null,
+  "note": null,
   "suggestions": [
     "Can we work at Hornsea tomorrow?",
-    "How much wind power will the UK make on Wednesday?",
+    "How much wind power will the UK make tomorrow?",
     "Is a storm coming?"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": "power",
+  "place": null,
+  "date": "2026-12-22",
+  "answer": "Wind power looks high tomorrow.",
+  "reason": "The UK could make about 11.4 GW on average.",
+  "values": {
+    "gw": 11.4
+  },
+  "confidence": "good",
+  "note": null,
+  "suggestions": []
+}

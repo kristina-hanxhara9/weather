@@ -1,5 +1,6 @@
 {
   "run": "2026-10-25T00:00:00Z",
+  "note": "These are averages over a large area. Real gusts will be higher.",
   "storms": [
     {
       "site_id": "crystal-rig",

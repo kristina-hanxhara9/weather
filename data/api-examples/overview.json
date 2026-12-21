@@ -3,6 +3,7 @@
   "built": "2026-12-21T21:27:20Z",
   "stale": false,
   "sentence": "A windy week ahead.",
+  "work_note": "Waves, gusts and lightning are not included. Follow your own site rules.",
   "days": [
     {
       "date": "2026-12-21",
@@ -15,7 +16,8 @@
         "at_top": false
       },
       "work": {
-        "headline": "8 of 13 sites look calm",
+        "headline": "Working hours are over for today",
+        "over": true,
         "calm": 8,
         "check": 5,
         "windy": 0
@@ -42,6 +44,7 @@
       },
       "work": {
         "headline": "5 of 13 sites look calm",
+        "over": false,
         "calm": 5,
         "check": 8,
         "windy": 0
@@ -67,7 +70,8 @@
         "at_top": false
       },
       "work": {
-        "headline": "1 of 13 sites look calm",
+        "headline": "1 of 13 sites looks calm",
+        "over": false,
         "calm": 1,
         "check": 10,
         "windy": 2
@@ -94,6 +98,7 @@
       },
       "work": {
         "headline": "3 of 13 sites look calm",
+        "over": false,
         "calm": 3,
         "check": 9,
         "windy": 1
@@ -120,6 +125,7 @@
       },
       "work": {
         "headline": "3 of 13 sites look calm",
+        "over": false,
         "calm": 3,
         "check": 9,
         "windy": 1
@@ -145,10 +151,11 @@
         "at_top": false
       },
       "work": {
-        "headline": "No site looks calm",
-        "calm": 0,
-        "check": 4,
-        "windy": 9
+        "headline": "Calm sites look unlikely",
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -172,9 +179,10 @@
       },
       "work": {
         "headline": "A few sites may be calm",
-        "calm": 2,
-        "check": 3,
-        "windy": 8
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -198,9 +206,10 @@
       },
       "work": {
         "headline": "A few sites may be calm",
-        "calm": 3,
-        "check": 10,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -224,9 +233,10 @@
       },
       "work": {
         "headline": "A few sites may be calm",
-        "calm": 4,
-        "check": 9,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",
@@ -250,9 +260,10 @@
       },
       "work": {
         "headline": "Many sites may be calm",
-        "calm": 13,
-        "check": 0,
-        "windy": 0
+        "over": false,
+        "calm": null,
+        "check": null,
+        "windy": null
       },
       "storms": {
         "headline": "No storms in sight",

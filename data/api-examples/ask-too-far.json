@@ -4,8 +4,10 @@
   "place": null,
   "date": null,
   "answer": "We have no forecast for that day yet.",
-  "reason": "Our forecast ends on Wednesday 30 December.",
+  "reason": "We look 10 days ahead, up to Wednesday 30 December.",
+  "values": {},
   "confidence": null,
+  "note": null,
   "suggestions": [
     "How much wind power will the UK make tomorrow?"
   ]
