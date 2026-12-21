@@ -314,3 +314,8 @@ print(rules.storms(main.get_forecast(), main.get_now())["storms"][0]["site_id"])
     )
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip() == "crystal-rig"
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
+def test_no_help_pages_that_load_other_websites(path):
+    assert TestClient(main.app).get(path).status_code == 404

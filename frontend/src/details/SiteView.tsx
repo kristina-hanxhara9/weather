@@ -3,8 +3,8 @@ import type { Day } from "../components/DaySlider";
 import { DayStepper } from "../components/DayStepper";
 import { GaleMark, StatusMark } from "../components/icons";
 import { useResource } from "../hooks/useResource";
-import { clockTime, longDay, metres, speed, type Unit } from "../lib/format";
-import { AREA_NOTE, LIMIT_NOTE, NO_DAY, statusWords } from "../lib/words";
+import { clockTime, longDay, metres, speed, windSpeed, type Unit } from "../lib/format";
+import { AREA_NOTE, DAY_OVER, LIMIT_NOTE, NO_DAY, statusWords } from "../lib/words";
 import type { Site, SiteDetail } from "../types";
 
 interface Props {
@@ -17,10 +17,23 @@ interface Props {
   limit: number;
   unit: Unit;
   gale: boolean;
+  /** True when the chosen day is today and its working hours have passed. */
+  over: boolean;
   onChangeLimit: () => void;
 }
 
-export function SiteView({ site, note, days, index, onIndex, limit, unit, gale, onChangeLimit }: Props) {
+export function SiteView({
+  site,
+  note,
+  days,
+  index,
+  onIndex,
+  limit,
+  unit,
+  gale,
+  over,
+  onChangeLimit,
+}: Props) {
   const detail = useResource<SiteDetail>(`/api/sites/${encodeURIComponent(site.id)}?limit=${limit}`);
   const date = days[index]!.date;
   const day = site.days.find((d) => d.date === date);
@@ -45,12 +58,13 @@ export function SiteView({ site, note, days, index, onIndex, limit, unit, gale, 
           {day && (
             <p className="text-lg text-soft">
               {day.wind !== null
-                ? `Wind near ${speed(day.wind, unit)} (${metres(day.wind)}) in working hours`
+                ? `Wind ${windSpeed(day.wind, limit, unit)} (${metres(day.wind)}) in working hours`
                 : "Too far ahead for a wind speed"}
             </p>
           )}
         </div>
       </div>
+      {over && <p className="mt-3 text-lg font-semibold">{DAY_OVER}</p>}
       {gale && (
         <p className="mt-3 flex items-center gap-2 text-lg font-semibold">
           <GaleMark size={24} /> Gale or stronger possible near here
@@ -82,7 +96,7 @@ export function SiteView({ site, note, days, index, onIndex, limit, unit, gale, 
       <div className="mt-5 rounded-2xl border-2 border-mist px-4 py-3 text-base">
         <p>
           <span className="font-semibold">
-            The limit is {speed(limit, unit)} ({limit} m/s).
+            The limit is {speed(limit, unit)} ({limit} metres per second, or m/s).
           </span>{" "}
           {LIMIT_NOTE}
         </p>
@@ -112,7 +126,7 @@ export function SiteView({ site, note, days, index, onIndex, limit, unit, gale, 
             </div>
             {d.wind !== null && (
               <p className="shrink-0 text-right text-lg leading-tight font-semibold">
-                {speed(d.wind, unit)}
+                {windSpeed(d.wind, limit, unit)}
                 <span className="block text-base font-medium text-soft">{metres(d.wind)}</span>
               </p>
             )}

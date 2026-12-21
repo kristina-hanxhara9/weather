@@ -5,7 +5,7 @@ import { PartProblem } from "../components/Notice";
 import { SiteList } from "../components/SiteList";
 import type { Resource } from "../hooks/useResource";
 import type { Unit } from "../lib/format";
-import { AREA_NOTE } from "../lib/words";
+import { AREA_NOTE, DAY_OVER } from "../lib/words";
 import type { OverviewDay, Sites } from "../types";
 import { LimitSlider } from "./LimitSlider";
 
@@ -44,7 +44,7 @@ export function WorkDetail({
       <DayStepper days={days} index={index} onIndex={onIndex} />
       {today && (
         <p className="mt-4 text-2xl font-bold tracking-tight" aria-live="polite">
-          {today.work.headline}
+          {today.work.over ? DAY_OVER : today.work.headline}
         </p>
       )}
       {note && <p className="mt-1 text-lg">{note}</p>}
@@ -59,6 +59,7 @@ export function WorkDetail({
               sites={sites.data.sites}
               date={days[index]!.date}
               unit={unit}
+              limit={sites.data.limit}
               galeIds={today?.storms.site_ids ?? []}
               onSite={onSite}
             />

@@ -46,7 +46,8 @@ def fixed_time(text):
         ) from None
 
 
-app = FastAPI(title="Windwise")
+# FastAPI's own help pages load scripts from another website, so they are off.
+app = FastAPI(title="Windwise", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ask.router)
 source = source_from(os.environ)
 pretend_now = fixed_time(os.environ.get("WINDWISE_NOW", "").strip())

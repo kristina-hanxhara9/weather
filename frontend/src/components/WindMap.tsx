@@ -3,8 +3,8 @@ import outline from "../data/outline.json";
 import { useMedia } from "../hooks/useMedia";
 import { fitView, spread, toPath, type Size } from "../lib/geo";
 import type { MapHandle } from "../lib/mapLibre";
-import { speed, type Unit } from "../lib/format";
-import { CONFIDENCE, NO_DAY, statusWords } from "../lib/words";
+import { windSpeed, type Unit } from "../lib/format";
+import { CONFIDENCE, DAY_OVER, NO_DAY, statusWords } from "../lib/words";
 import type { PowerLevel, Site } from "../types";
 import { GaleMark, Icon, StatusMark } from "./icons";
 import { WindLines } from "./WindLines";
@@ -29,10 +29,14 @@ interface Props {
   galeIds: string[];
   level: PowerLevel;
   unit: Unit;
+  /** The limit these answers were made with, in m/s. */
+  limit: number;
+  /** True when the chosen day is today and its working hours have passed. */
+  over: boolean;
   onSite: (id: string) => void;
 }
 
-export function WindMap({ sites, date, galeIds, level, unit, onSite }: Props) {
+export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<Size>({ width: 0, height: 0 });
@@ -182,7 +186,7 @@ export function WindMap({ sites, date, galeIds, level, unit, onSite }: Props) {
               const words = day
                 ? [
                     statusWords(day.status, day.confidence),
-                    day.wind !== null && speed(day.wind, unit),
+                    day.wind !== null && windSpeed(day.wind, limit, unit),
                     CONFIDENCE[day.confidence],
                   ]
                 : [NO_DAY];
@@ -274,6 +278,7 @@ export function WindMap({ sites, date, galeIds, level, unit, onSite }: Props) {
             </li>
           )}
         </ul>
+        {over && <p className="mt-1.5 font-medium text-ink">{DAY_OVER}</p>}
         {!lessMotion && (
           <p className="mt-1.5 text-[0.9rem]">
             The moving lines are decoration. They do not show which way the wind blows.

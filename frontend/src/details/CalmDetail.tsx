@@ -2,17 +2,11 @@ import { Confidence } from "../components/Confidence";
 import { PartProblem } from "../components/Notice";
 import { StillWater } from "../components/pictures";
 import type { Resource } from "../hooks/useResource";
-import { gigawatts, moment } from "../lib/format";
+import { gigawatts, startOf, timeSpan } from "../lib/format";
 import type { Calm, CalmSpell } from "../types";
 
-function when({ start, end, reaches_forecast_end, confidence }: CalmSpell): string {
-  const hours = confidence !== "hint";
-  if (reaches_forecast_end) return `From ${moment(start, hours)}`;
-  // A spell that ends at 00:00 does not reach into that date.
-  const lastMoment = hours ? end : new Date(new Date(end).getTime() - 1).toISOString();
-  const [a, b] = [moment(start, hours), moment(lastMoment, hours)];
-  return a === b ? a : `From ${a} to ${b}`;
-}
+const when = ({ start, end, reaches_forecast_end, confidence }: CalmSpell) =>
+  reaches_forecast_end ? startOf(start, confidence !== "hint") : timeSpan(start, end, confidence !== "hint");
 
 export function CalmDetail({ calm }: { calm: Resource<Calm> }) {
   if (!calm.data) return <PartProblem problem={calm.problem} busy={calm.loading} onRetry={calm.retry} />;
@@ -28,7 +22,7 @@ export function CalmDetail({ calm }: { calm: Resource<Calm> }) {
           <StillWater kind={null} className="size-24 shrink-0" />
           <div>
             <p className="text-2xl font-bold tracking-tight">No calm spell in sight</p>
-            <p className="mt-1 text-lg">The wind looks set to keep blowing.</p>
+            <p className="mt-1 text-lg">We looked across the whole forecast, up to 10 days ahead.</p>
             <Confidence level="hint" className="mt-2 text-soft" />
           </div>
         </div>

@@ -87,18 +87,6 @@
       "confidence": "good"
     },
     {
-      "site_id": "rampion",
-      "site_name": "Rampion",
-      "level": "gale",
-      "start": "2026-10-25T00:00:00Z",
-      "end": "2026-10-25T00:00:00Z",
-      "peak_time": "2026-10-25T00:00:00Z",
-      "peak_wind": 17.7,
-      "agree": 3,
-      "runs": 4,
-      "confidence": "good"
-    },
-    {
       "site_id": "triton-knoll",
       "site_name": "Triton Knoll",
       "level": "gale",
@@ -107,18 +95,6 @@
       "peak_time": "2026-10-25T06:00:00Z",
       "peak_wind": 19.5,
       "agree": 4,
-      "runs": 4,
-      "confidence": "good"
-    },
-    {
-      "site_id": "whitelee",
-      "site_name": "Whitelee",
-      "level": "gale",
-      "start": "2026-10-25T00:00:00Z",
-      "end": "2026-10-25T00:00:00Z",
-      "peak_time": "2026-10-25T00:00:00Z",
-      "peak_wind": 19.2,
-      "agree": 2,
       "runs": 4,
       "confidence": "good"
     },

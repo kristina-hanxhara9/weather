@@ -8,11 +8,11 @@ export function Footer({ built }: { built: string | undefined }) {
       <div>
         <p className="text-xl font-bold text-ink">Demo only</p>
         <p className="mt-1">
-          The forecast comes from public Microsoft Aurora files on the{" "}
+          The forecast comes from public Microsoft Aurora files shared by{" "}
           <a className="link" href="https://noaa-oar-mlwp-data.s3.amazonaws.com/index.html">
-            NOAA public bucket
+            NOAA
           </a>
-          .
+          , the US weather agency.
         </p>
         {built && <p className="mt-1 font-medium text-ink">{updatedText(built)}</p>}
         <p className="mt-1">Times are UK times.</p>

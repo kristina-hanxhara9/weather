@@ -17,6 +17,7 @@ import { WorkDetail } from "./details/WorkDetail";
 import { useForecast, type Forecast } from "./hooks/useForecast";
 import { usePrefs } from "./hooks/usePrefs";
 import { speed } from "./lib/format";
+import { DAY_OVER } from "./lib/words";
 
 type Detail = { kind: CardKind } | { kind: "site"; id: string; fromWork: boolean };
 
@@ -51,6 +52,8 @@ export default function App() {
   const galeIds = today?.storms.site_ids ?? [];
   const level = today?.power.level ?? power.data?.days.find((d) => d.date === day?.date)?.level ?? "medium";
   const sky = today?.storms.level ? "storm" : level;
+  const over = today?.work.over ?? false;
+  const shownLimit = sites.data?.limit ?? limit;
   const openSite = (id: string, fromWork: boolean) => setDetail({ kind: "site", id, fromWork });
 
   // When a new limit does not get through, we keep the old answers and say which limit they use.
@@ -73,11 +76,13 @@ export default function App() {
       galeIds={galeIds}
       level={level}
       unit={unit}
+      limit={shownLimit}
+      over={over}
       onSite={(id) => openSite(id, false)}
     />
   );
   const layout =
-    "flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12";
+    "flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-12";
   const mapSpot = "lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start";
 
   let body;
@@ -117,51 +122,50 @@ export default function App() {
     );
   } else {
     body = (
-      <>
-        <div className={layout}>
-          <div className="lg:pt-4">
-            {overview.data ? (
-              <Hero overview={overview.data} />
-            ) : (
-              <>
-                <BigText>The wind this week</BigText>
-                <div className="mt-5">
-                  <PartProblem problem={overview.problem} busy={overview.loading} onRetry={overview.retry} />
-                </div>
-              </>
-            )}
-          </div>
-          <div className={mapSpot}>{map}</div>
-          <DaySlider days={days} index={index} onIndex={setIndex} />
-          <section aria-label="The forecast for the chosen day">
-            {today ? (
-              <Cards day={today} onOpen={(kind) => setDetail({ kind })} />
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {(["power", "work", "storms", "calm"] as const).map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => setDetail({ kind })}
-                    className="flex min-h-20 items-center justify-between rounded-[28px] bg-white p-5 text-left text-xl font-bold"
-                  >
-                    {TITLES[kind]}
-                    <span className="text-base font-semibold underline underline-offset-4">See more</span>
-                  </button>
-                ))}
+      <div className={layout}>
+        <div className="lg:pt-4">
+          {overview.data ? (
+            <Hero overview={overview.data} />
+          ) : (
+            <>
+              <BigText>The wind this week</BigText>
+              <div className="mt-5">
+                <PartProblem problem={overview.problem} busy={overview.loading} onRetry={overview.retry} />
               </div>
-            )}
-          </section>
+            </>
+          )}
         </div>
+        <div className={mapSpot}>{map}</div>
+        <DaySlider days={days} index={index} onIndex={setIndex} />
+        <section aria-label="The forecast for the chosen day">
+          {today ? (
+            <Cards day={today} onOpen={(kind) => setDetail({ kind })} />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(["power", "work", "storms", "calm"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setDetail({ kind })}
+                  className="flex min-h-20 items-center justify-between rounded-[28px] bg-white p-5 text-left text-xl font-bold"
+                >
+                  {TITLES[kind]}
+                  <span className="text-base font-semibold underline underline-offset-4">See more</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
 
-        <section aria-labelledby="sites-title" className="mt-12">
+        <section aria-labelledby="sites-title" className="mt-6 lg:col-span-2 lg:row-start-4">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
             <div>
               <h2 id="sites-title" className="text-3xl font-bold tracking-tight">
                 Every site
               </h2>
               <p className="text-lg text-soft">{sites.data?.note ?? overview.data?.work_note}</p>
+              {over && <p className="text-lg font-semibold">{DAY_OVER}</p>}
             </div>
             <button
               type="button"
@@ -178,6 +182,7 @@ export default function App() {
               sites={siteList}
               date={day!.date}
               unit={unit}
+              limit={shownLimit}
               galeIds={galeIds}
               onSite={(id) => openSite(id, false)}
               columns="sm:grid-cols-2 lg:grid-cols-3"
@@ -186,7 +191,7 @@ export default function App() {
             <PartProblem problem={sites.problem} busy={sites.loading} onRetry={sites.retry} />
           )}
         </section>
-      </>
+      </div>
     );
   }
 
@@ -236,6 +241,7 @@ export default function App() {
               limit={sites.data.limit}
               unit={unit}
               gale={galeIds.includes(site.id)}
+              over={over}
               onChangeLimit={() => setDetail({ kind: "work" })}
             />
           )}

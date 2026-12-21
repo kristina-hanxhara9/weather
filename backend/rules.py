@@ -123,6 +123,11 @@ def shown_dates(forecast, now):
     return dates[:MAX_DAYS]
 
 
+def step_end(step):
+    """Each step stands for 6 hours."""
+    return from_iso(step["time"]) + timedelta(hours=STEP_HOURS)
+
+
 def steps_on(steps, date):
     return [s for s in steps if day_of(s) == date]
 
@@ -244,11 +249,11 @@ def storm_rank(level):
 
 
 def storm_list(forecast, now):
-    """Every gale that reaches today or later, with its true start."""
+    """Every gale that is not over yet, with its true start."""
     found = []
     for site in forecast["sites"]:
         for run in unbroken_runs(site["steps"], lambda s: storm_level(s["max_near"])):
-            if day_of(run[-1]) < today(now):
+            if step_end(run[-1]) <= now:
                 continue
             peak = max(run, key=lambda s: s["max_near"])  # the first one if equal
             confidence = least_sure(run)
@@ -283,14 +288,13 @@ def storms(forecast, now):
 
 
 def calm_spells(forecast, now):
-    """Every calm spell that reaches today or later, with its true start."""
+    """Every calm spell that is not over yet, with its true start."""
     uk = forecast["uk"]
-    midnight = today(now) + "T00:00:00Z"
     spells = []
     for run in unbroken_runs(uk, lambda s: s["gw"] < CALM_BELOW):
         hours = len(run) * STEP_HOURS
-        end = iso(from_iso(run[-1]["time"]) + timedelta(hours=STEP_HOURS))
-        if hours < CALM_MIN_HOURS or end <= midnight:
+        end = step_end(run[-1])
+        if hours < CALM_MIN_HOURS or end <= now:
             continue
         temp = average([s["temp_c"] for s in run])
         confidence = least_sure(run)
@@ -298,7 +302,7 @@ def calm_spells(forecast, now):
             {
                 "kind": "cold_calm" if temp < COLD_BELOW else "calm",
                 "start": run[0]["time"],
-                "end": end,
+                "end": iso(end),
                 "hours": unless_hint(confidence, hours),
                 "reaches_forecast_end": run[-1] is uk[-1],
                 "lowest_gw": unless_hint(confidence, min(s["gw"] for s in run)),
@@ -330,7 +334,9 @@ def sentence(days):
             continue
         possibly = "possibly " if days[i]["confidence"] == "hint" else ""
         return f"A {word} start, {possibly}{change} from {days[i]['weekday']}."
-    return f"A {word} week ahead."
+    # An old forecast can have only a few days left.
+    span = "week" if len(days) >= 5 else "few days" if len(days) > 1 else "day"
+    return f"A {word} {span} ahead."
 
 
 def work_headline(calm_sites, total, over, hint):
@@ -362,10 +368,13 @@ def work_card(forecast, date, now, limit, confidence):
     }
 
 
-def storm_card(forecast, date, confidence):
-    """Only this day's own steps count, not the peak of a longer storm."""
+def storm_card(forecast, date, now, confidence):
+    """Only this day's own steps count, and today only those that are not over."""
     strongest = {
-        site["id"]: max(s["max_near"] for s in steps_on(site["steps"], date))
+        site["id"]: max(
+            (s["max_near"] for s in steps_on(site["steps"], date) if step_end(s) > now),
+            default=0,
+        )
         for site in forecast["sites"]
     }
     level = storm_level(max(strongest.values()))
@@ -373,12 +382,14 @@ def storm_card(forecast, date, confidence):
     if level is None:
         headline = "No storms in sight"
     else:
+        # The headline names the strongest level, so it counts only those sites.
+        top = [i for i in ids if storm_level(strongest[i]) == level]
         if confidence == "hint":
             where = "some sites"
-        elif len(ids) > 1:
-            where = f"{len(ids)} sites"
+        elif len(top) > 1:
+            where = f"{len(top)} sites"
         else:
-            where = next(s["name"] for s in forecast["sites"] if s["id"] == ids[0])
+            where = next(s["name"] for s in forecast["sites"] if s["id"] == top[0])
         headline = f"{STORM_WORDS[level]} possible near {where}"
     return {"headline": headline, "level": level, "site_ids": ids}
 
@@ -416,7 +427,7 @@ def overview(forecast, now, limit=DEFAULT_LIMIT):
                     "at_top": day["at_top"],
                 },
                 "work": work_card(forecast, day["date"], now, limit, day["confidence"]),
-                "storms": storm_card(forecast, day["date"], day["confidence"]),
+                "storms": storm_card(forecast, day["date"], now, day["confidence"]),
                 "calm": calm_card(spells, day["date"]),
             }
             for day in days

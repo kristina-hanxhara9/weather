@@ -93,13 +93,20 @@ def test_storms_come_from_the_sample():
     ("", "sample.json"), ("-stormy", "sample-storm.json")])
 def test_overview_storms_use_only_that_days_steps(suffix, sample):
     sites = load(sample)["sites"]
+    # At 21:30 only the 18:00 step is left. At 09:00 the 00:00 step has passed.
+    first = "2026-10-25T06" if suffix else "2026-12-21T18"
     for day in example("overview" + suffix)["days"]:
-        strongest = {s["id"]: max(x["max_near"] for x in steps_on(s["steps"], day["date"]))
+        strongest = {s["id"]: max(x["max_near"] for x in steps_on(s["steps"], day["date"])
+                                  if x["time"] >= first)
                      for s in sites}
         top = max(strongest.values())
         level = ("storm" if top >= 24.5 else "strong_gale" if top >= 20.8
                  else "gale" if top >= 17.2 else None)
         assert day["storms"]["level"] == level
+        if level and day["confidence"] != "hint":
+            floor = {"storm": 24.5, "strong_gale": 20.8, "gale": 17.2}[level]
+            count = sum(v >= floor for v in strongest.values())
+            assert count == 1 or f"near {count} sites" in day["storms"]["headline"]
         assert day["storms"]["site_ids"] == [k for k, v in strongest.items() if v >= 17.2]
 
 

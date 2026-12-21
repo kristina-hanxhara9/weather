@@ -17,8 +17,9 @@ export function LimitSlider({ limit, onLimit, unit }: Props) {
         <label htmlFor="limit" className="text-lg font-semibold">
           My wind limit
         </label>
-        <p className="text-2xl font-bold">
-          {speed(limit, unit)} <span className="text-base font-medium text-soft">{limit} m/s</span>
+        <p className="text-right text-2xl leading-tight font-bold">
+          {speed(limit, unit)}{" "}
+          <span className="block text-base sm:inline font-medium text-soft">{limit} metres per second</span>
         </p>
       </div>
       <input

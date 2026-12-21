@@ -252,12 +252,40 @@ def test_a_drop_below_a_gale_splits_the_storm():
 
 def test_a_storm_from_yesterday_keeps_its_true_start_until_it_ends():
     forecast = make(near=[6.0, 6.0, 6.0, 18.0, 18.0, 6.0, 6.0, 6.0])
-    tomorrow = START + timedelta(days=1, hours=9)
-    assert (
-        rules.storms(forecast, tomorrow)["storms"][0]["start"] == "2026-06-01T18:00:00Z"
+    # The last gale step is at 00:00 on day 2 and stands for the time up to 06:00.
+    before, after = (
+        START + timedelta(days=1, hours=h, minutes=m) for h, m in ((5, 59), (6, 0))
     )
-    ended = make(near=[6.0, 6.0, 6.0, 18.0, 6.0, 6.0, 6.0, 6.0])
-    assert rules.storms(ended, tomorrow)["storms"] == []
+    assert (
+        rules.storms(forecast, before)["storms"][0]["start"] == "2026-06-01T18:00:00Z"
+    )
+    assert rules.storms(forecast, after)["storms"] == []
+
+
+def test_a_gale_that_has_passed_is_not_in_todays_headline():
+    forecast = make(near=[25.0, 18.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0])
+    seen = [
+        rules.overview(forecast, START + timedelta(hours=h))["days"][0]["storms"][
+            "headline"
+        ]
+        for h in (0, 6, 12)
+    ]
+    assert seen == [
+        "Storm possible near One",
+        "Gale possible near One",
+        "No storms in sight",
+    ]
+
+
+def test_a_short_last_day_with_every_step_passed_still_works():
+    # The forecast ends at 06:00 on day 2, and it is now the evening of that day.
+    forecast = make(near=25.0, steps=6)
+    days = rules.overview(forecast, START + timedelta(days=1, hours=20))["days"]
+    assert days[0]["storms"] == {
+        "headline": "No storms in sight",
+        "level": None,
+        "site_ids": [],
+    }
 
 
 def test_storms_are_sorted_by_start_then_strength_then_name():
@@ -295,7 +323,12 @@ def test_storm_headlines_use_only_that_day():
     assert cards[3]["site_ids"] == ["one"]
     forecast["sites"][1]["steps"][0]["max_near"] = 21.0
     card = rules.overview(forecast, START)["days"][0]["storms"]
-    assert (card["headline"], card["level"]) == ("Storm possible near 2 sites", "storm")
+    # Two is only a strong gale, so it is marked but not counted as a storm.
+    assert (card["headline"], card["level"]) == ("Storm possible near One", "storm")
+    assert card["site_ids"] == ["one", "two"]
+    forecast["sites"][1]["steps"][0]["max_near"] = 24.5
+    card = rules.overview(forecast, START)["days"][0]["storms"]
+    assert card["headline"] == "Storm possible near 2 sites"
 
 
 # Calm spells
@@ -337,6 +370,12 @@ def test_an_early_hint_spell_keeps_its_kind_and_loses_its_numbers():
     assert spell["hours"] is spell["lowest_gw"] is spell["avg_temp_c"] is None
 
 
+def test_a_spell_is_gone_as_soon_as_it_ends():
+    forecast = make(gw=[2.0] * 5 + [9.0] * 7)  # ends at 06:00 on day 2
+    assert len(rules.calm(forecast, START + timedelta(hours=29))["spells"]) == 1
+    assert rules.calm(forecast, START + timedelta(hours=30))["spells"] == []
+
+
 def test_a_spell_that_ended_at_midnight_is_gone_today():
     forecast = make(gw=by_day(2.0, 9.0, 9.0))
     assert len(rules.calm(forecast, START + timedelta(hours=23))["spells"]) == 1
@@ -374,9 +413,9 @@ def say(*gw, hint_from=99):
     "gw, sentence",
     [
         # No change
-        ((3, 3, 3), "A calm week ahead."),
-        ((8, 8, 8), "A breezy week ahead."),
-        ((14, 14, 14), "A windy week ahead."),
+        ((3, 3, 3, 3, 3), "A calm week ahead."),
+        ((8, 8, 8, 8), "A breezy few days ahead."),
+        ((14, 14, 14), "A windy few days ahead."),
         # Calmer and windier
         ((14, 14, 8, 3), "A windy start, calmer from Wednesday."),
         ((3, 8, 14), "A calm start, windier from Tuesday."),
@@ -389,9 +428,9 @@ def say(*gw, hint_from=99):
         ((8, 8, 3, 3, 14, 14), "A breezy start, calmer from Wednesday."),
         ((8, 14, 14, 3, 3), "A breezy start, windier from Tuesday."),
         # The last day has no day after it
-        ((14, 14, 3), "A windy week ahead."),
-        ((14, 3), "A windy week ahead."),
-        ((14,), "A windy week ahead."),
+        ((14, 14, 3), "A windy few days ahead."),
+        ((14, 3), "A windy few days ahead."),
+        ((14,), "A windy day ahead."),
         # Day 6 after today still counts, with day 7 behind it. Day 7 does not.
         ((14, 14, 14, 14, 14, 14, 3, 3, 3), "A windy start, calmer from Sunday."),
         ((14, 14, 14, 14, 14, 14, 14, 3, 3), "A windy week ahead."),

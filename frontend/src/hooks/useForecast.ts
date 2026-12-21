@@ -19,13 +19,17 @@ export function useForecast(limit: number) {
     for (const retry of retries) retry();
   }, retries);
 
-  // A tab left open overnight should not keep showing the old day.
+  // A page left open should not keep showing an old forecast or yesterday.
   useEffect(() => {
-    const onReturn = () => {
+    const check = () => {
       if (!document.hidden && Date.now() - lastLoad.current > FRESH_MS) retryAll();
     };
-    document.addEventListener("visibilitychange", onReturn);
-    return () => document.removeEventListener("visibilitychange", onReturn);
+    const timer = setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
   }, [retryAll]);
 
   return { overview, sites, power, storms, calm, retryAll };

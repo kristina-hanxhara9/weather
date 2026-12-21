@@ -40,7 +40,8 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 - `limit` is optional on the overview, on both site routes and in Ask. It is 8 by default and must be from 3 to 15, or the answer is 422. Every work count and status uses it.
 - `calm` is up to the limit. `check` is up to 4 m/s over the limit. `windy` is above that.
 - `note` and `work_note` hold the line about waves, gusts and lightning. Show it wherever work days are shown.
-- `over` is true for today from 18:00 UTC, because the 06:00 and 12:00 steps have passed. The slider then opens on tomorrow.
+- `over` is true for today from 18:00 UTC, because the 06:00 and 12:00 steps have passed. The slider then opens on tomorrow. If someone goes back to today, the screen says that working hours are over.
+- When a wind and a limit round to the same mph or km/h but the wind is higher, show "over 18 mph".
 
 ## Storms
 
@@ -49,7 +50,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 - `level` is `gale`, `strong_gale` or `storm`. `agree` and `runs` are taken at `peak_time`. Show "`agree` of `runs` recent forecasts agree".
 - `runs` can be less than 4 near the end, because older forecasts stop sooner.
 - Show `note` once with the storm list.
-- Storms and calm spells that began before today keep their true start. They are left out once they ended before today. Both lists cover the whole forecast, so they can reach a few hours past the 10 days on the slider.
+- Storms and calm spells that began before today keep their true start. They are left out once their last 6 hour step has passed. Both lists cover the whole forecast, so they can reach a few hours past the 10 days on the slider.
 
 ## Calm spells
 
@@ -66,7 +67,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 1. Start with today's power level. Look at the next six days in order.
 2. Find the first day that is higher than today where the day after it is higher than today too. Do the same for lower. If both happen, use the one that comes first. A day with no day after it does not count.
 3. If there is one, say "A windy start, calmer from Thursday." Use the word for today, then `windier` or `calmer`. Put "possibly" before that word when the day is an Early hint.
-4. If there is none, say "A windy week ahead." with the word for today.
+4. If there is none, say "A windy week ahead." with the word for today. When an old forecast has 2 to 4 days left, say "few days" in place of "week". With one day left, say "day".
 
 **Power headline.** "Low wind power", "Medium wind power" or "High wind power".
 
@@ -82,7 +83,7 @@ Averages are `round(sum(values) / len(values), 1)` in Python. Every level is dec
 | One calm site | 1 of 13 sites looks calm |
 | Otherwise | 8 of 13 sites look calm |
 
-**Storm headline.** Use only that day's own steps. `level` is the strongest that day and `site_ids` lists sites with a gale that day, in the order of the data file. Say "No storms in sight", or the level followed by "possible near" and the site name, "11 sites" when there are more, or "some sites" for an Early hint. The levels read Gale, Strong gale and Storm.
+**Storm headline.** Use only that day's own steps. For today, leave out steps whose 6 hours have passed. `level` is the strongest left and `site_ids` lists every site with a gale, in the order of the data file. Say "No storms in sight", or the level followed by "possible near". Then name the site, or say "4 sites" when more than one reaches that level, or "some sites" for an Early hint. Sites with a weaker gale are not in that number, but they are in `site_ids`. The levels read Gale, Strong gale and Storm.
 
 **Calm headline.** "No calm spell in sight", "Possible calm spell" or "Possible cold and calm spell". A spell belongs to every UTC date it touches. A spell that ends at 00:00 does not touch that date. Cold wins if two spells touch one day.
 

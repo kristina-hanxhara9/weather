@@ -31,5 +31,6 @@ export const statusWords = (status: SiteStatus, confidence: Confidence) =>
 
 export const NO_DAY = "We have no forecast for that day yet";
 export const TOO_FAR = "Too far ahead for a number";
+export const DAY_OVER = "Working hours are over for today. This is what the forecast showed.";
 export const LIMIT_NOTE = "These limits are example values. They are not an industry rule.";
 export const AREA_NOTE = "Each reading covers a wide area, not one turbine.";

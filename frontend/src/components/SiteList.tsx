@@ -1,4 +1,4 @@
-import { speed, type Unit } from "../lib/format";
+import { windSpeed, type Unit } from "../lib/format";
 import { CONFIDENCE, NO_DAY, statusWords } from "../lib/words";
 import type { Site } from "../types";
 import { GaleMark, StatusMark } from "./icons";
@@ -7,13 +7,15 @@ interface Props {
   sites: Site[];
   date: string;
   unit: Unit;
+  /** The limit these answers were made with, in m/s. */
+  limit: number;
   galeIds: string[];
   onSite: (id: string) => void;
   columns?: string;
 }
 
 /** Everything on the map, as plain rows. */
-export function SiteList({ sites, date, unit, galeIds, onSite, columns = "" }: Props) {
+export function SiteList({ sites, date, unit, limit, galeIds, onSite, columns = "" }: Props) {
   return (
     <ul className={`grid gap-2 ${columns}`}>
       {sites.map((site) => {
@@ -46,7 +48,7 @@ export function SiteList({ sites, date, unit, galeIds, onSite, columns = "" }: P
               <span className="shrink-0 text-right">
                 {day &&
                   (day.wind !== null ? (
-                    <span className="text-lg font-semibold">{speed(day.wind, unit)}</span>
+                    <span className="text-lg font-semibold">{windSpeed(day.wind, limit, unit)}</span>
                   ) : (
                     <span className="text-base text-soft">{CONFIDENCE.hint}</span>
                   ))}

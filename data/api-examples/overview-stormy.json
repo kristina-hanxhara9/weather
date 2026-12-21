@@ -24,7 +24,7 @@
         "windy": 12
       },
       "storms": {
-        "headline": "Strong gale possible near 11 sites",
+        "headline": "Strong gale possible near 4 sites",
         "level": "strong_gale",
         "site_ids": [
           "hornsea",
@@ -34,8 +34,6 @@
           "gwynt-y-mor",
           "moray-east",
           "neart-na-gaoithe",
-          "rampion",
-          "whitelee",
           "crystal-rig",
           "kilgallioch"
         ]

@@ -2,22 +2,9 @@ import { Confidence } from "../components/Confidence";
 import { PartProblem } from "../components/Notice";
 import { QuietSea, StormSky } from "../components/pictures";
 import type { Resource } from "../hooks/useResource";
-import { clockTime, londonDate, metres, moment, speed, type Unit } from "../lib/format";
+import { metres, speed, timeSpan, type Unit } from "../lib/format";
 import { STORM_LEVEL } from "../lib/words";
-import type { Storm, Storms } from "../types";
-
-function when({ start, end, confidence }: Storm): string {
-  const hours = confidence !== "hint";
-  if (start === end)
-    return hours ? `Around ${clockTime(start)} on ${moment(start, false)}` : moment(start, false);
-  if (!hours) {
-    const [a, b] = [moment(start, false), moment(end, false)];
-    return a === b ? a : `${a} to ${b}`;
-  }
-  return londonDate(start) === londonDate(end)
-    ? `${moment(start, false)}, from ${clockTime(start)} to ${clockTime(end)}`
-    : `${moment(start, true)} to ${moment(end, true)}`;
-}
+import type { Storms } from "../types";
 
 export function StormDetail({ storms, unit }: { storms: Resource<Storms>; unit: Unit }) {
   if (!storms.data)
@@ -32,8 +19,8 @@ export function StormDetail({ storms, unit }: { storms: Resource<Storms>; unit: 
         </div>
         <p className="mt-5 text-2xl font-bold tracking-tight">No storms in sight</p>
         <p className="mt-1 text-lg">
-          We see no gales near any site in this forecast. The later days are only an early hint, so look again
-          soon.
+          We looked across the whole forecast, up to 10 days ahead. The later days are only an early hint, so
+          look again soon.
         </p>
         <Confidence level="hint" className="mt-3 text-soft" />
         <p className="mt-5 text-base text-soft">{storms.data.note}</p>
@@ -51,7 +38,7 @@ export function StormDetail({ storms, unit }: { storms: Resource<Storms>; unit: 
               <h3 className="text-xl leading-tight font-bold">
                 {STORM_LEVEL[s.level]} possible near {s.site_name}
               </h3>
-              <p className="mt-1 text-lg leading-snug">{when(s)}</p>
+              <p className="mt-1 text-lg leading-snug">{timeSpan(s.start, s.end, s.confidence !== "hint")}</p>
               {s.peak_wind !== null && (
                 <p className="text-lg leading-snug">
                   Strongest wind {speed(s.peak_wind, unit)}{" "}
