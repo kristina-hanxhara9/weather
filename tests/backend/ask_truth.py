@@ -6,11 +6,20 @@ whole sentence from the forecast file, so every number, name and word has to be
 right and in its own place.
 """
 
+import json
 import math
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from backend.places import TOWNS  # only the coordinates
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "data" / "api-examples"
+# Fixed answers about the app and about what it does not cover
+ABOUT_US = [
+    json.loads((EXAMPLES / f"ask-{name}.json").read_text(encoding="utf-8"))
+    for name in "help about how-sure not-covered other-power power-map".split()
+]
 
 ORDER = ("good", "rough", "hint")
 STORMS = ((24.5, "Storm"), (20.8, "Strong gale"), (17.2, "Gale"))
@@ -542,7 +551,9 @@ class Expected:
             ask_again = "Please try again when a new forecast is out."
         reasons = {
             f"{name} is not on our list.": town,
-            "Sorry, we did not understand that.": "Try one of these questions.",
+            "Sorry, we did not understand that.": (
+                "We only answer questions about wind in the UK. Try one of these."
+            ),
             "Please ask about one site and one day at a time.": (
                 "Then we can give you a clear answer."
             ),
@@ -561,6 +572,9 @@ class Expected:
             ),
             "Working hours are over for today.": ask_again,
         }
+        fixed = [a["reason"] for a in ABOUT_US if a["answer"] == self.text]
+        if fixed:
+            return [self.text], fixed, {}, None
         reason = reasons[self.text]
         if self.text.startswith("Working hours are over"):
             assert t.now.hour >= 18 or not t.work_dates, "there is still time to work"

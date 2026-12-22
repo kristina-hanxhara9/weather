@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from backend import rules
+from backend import about, rules
 from backend.places import REGIONS, TOWNS, closest_site
 from backend.question import read
 
@@ -165,6 +165,13 @@ class Answers:
         date = date or self.dates[0]
         return f"How much wind power will the UK make {self.on(date)}?"
 
+    def suggest_calm_sites(self):
+        if not self.work_dates:
+            return self.suggest("power")
+        tomorrow = (self.today + timedelta(days=1)).isoformat()
+        date = tomorrow if tomorrow in self.work_dates else self.work_dates[0]
+        return f"Which sites are calm {self.on(date)}?"
+
     def three_suggestions(self):
         first = self.forecast["sites"][0]
         work = self.suggest("work" if self.work_dates else "calm", site=first)
@@ -176,10 +183,27 @@ class Answers:
         return self.answer(
             None,
             "Sorry, we did not understand that.",
-            "Try one of these questions.",
+            "We only answer questions about wind in the UK. Try one of these.",
             understood=False,
             suggestions=self.three_suggestions(),
         )
+
+    def about_us(self, kind):
+        """A fixed answer about the app, or about something it does not cover."""
+        first = self.forecast["sites"][0]
+        power, storms = self.suggest("power"), self.suggest("storms")
+        asks = {
+            about.HELP: [power, f"When can we work at {first['name']}?", storms],
+            about.ABOUT: ["What can I ask?"],
+            about.HOW_SURE: [power],
+            about.NOT_COVERED: self.three_suggestions(),
+            about.OTHER_POWER: [power],
+            about.POWER_MAP: [self.suggest_calm_sites()],
+        }[kind]
+        if kind == about.HELP and not self.work_dates:
+            asks[1] = self.suggest("calm")
+        answer, reason = about.ANSWERS[kind]
+        return self.answer(None, answer, reason, suggestions=asks)
 
     def one_at_a_time(self, topic, sites, dates):
         usable = self.work_dates if topic == "work" else self.dates
@@ -718,7 +742,9 @@ class Answers:
     def reply(self, text):
         question = read(text, self.forecast["sites"], self.today)
         if question is None:
-            return self.not_understood()
+            # Only here, so these can never replace an answer about the wind
+            kind = about.kind_of(text, self.forecast["sites"], self.today)
+            return self.about_us(kind) if kind else self.not_understood()
         answer = self.reply_to(question)
         if question.promise and answer["confidence"]:
             answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"
