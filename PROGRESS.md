@@ -38,3 +38,6 @@ Current phase: 5
 - A second automatic update ran on 22 December 2026 at 16:01 UTC. It worked, but it was hours late again.
 - Late updates. The last 59 forecasts came out about 8 hours after their start time, nearly always between 08:02 and 08:08 or 20:03 and 20:09 UTC. Only GitHub is late. `.github/update.sh` now runs every two hours, and a job that starts up to three hours early waits for the new forecast. Tested with a pretend clock, not yet seen working on GitHub.
 - The Aurora file has wind, temperature, pressure and humidity. It has no rain, so it cannot forecast hydro power.
+- The map can show working UK wind farms and hydro sites. They are places only, with no forecast. The list is `data/power-sites.json`, made by `scripts/power_sites.py` from the government's October 2026 file. A new file comes out every three months, and updating it is a manual job.
+- That list puts some wind farms at sea up to about 30 km from their real place, and it misses older hydro stations such as Sloy. The app says so. Do not fill the gaps from memory.
+- Known and left for polish. With that layer on, the Highlands look crowded until you zoom in. Where a forecast mark covers a small mark, a tap opens the forecast.

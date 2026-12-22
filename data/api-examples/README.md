@@ -158,5 +158,5 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 
 - `kind` is `onshore`, `offshore`, `hydro` or `pumped`. The words are "Wind farm on land", "Wind farm at sea", "Hydro" and "Pumped hydro".
 - These are places only. Never show a forecast, a power number or a count for them.
-- Some places at sea are rough, up to about 30 km out. The list also misses some older hydro stations. Say both in plain words where the layer is explained.
+- Some places at sea are rough, up to about 30 km out. The list also misses some older hydro stations. Say both in plain words where the layer is explained. Do not call a place "rough", because it sounds like rough seas.
 - Show this credit with the layer. "Contains public sector information licensed under the Open Government Licence v3.0." Name the Renewable Energy Planning Database and the month in `published`.
