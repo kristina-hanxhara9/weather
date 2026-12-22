@@ -44,7 +44,7 @@ ANSWERS = {
     ),
     HOW_SURE: (
         "We are most sure about the next few days.",
-        "Every answer has a label. "
+        "Every forecast answer has a label. "
         "Good guide is the surest, then Rough idea, then Early hint.",
     ),
     NOT_COVERED: (
