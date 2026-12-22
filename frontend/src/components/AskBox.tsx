@@ -8,7 +8,11 @@ import type { Day } from "./DaySlider";
 import { Icon } from "./icons";
 
 const LABEL = "Ask about the wind";
+// It has to fit next to the button on a 360 pixel phone.
+const PLACEHOLDER = "Type your own question";
 const EXAMPLES = [
+  // First, so a phone shows it without scrolling the row.
+  "What can I ask?",
   "Can we work at Hornsea tomorrow?",
   "How much wind power will the UK make tomorrow?",
   "Is a storm coming?",
@@ -41,6 +45,12 @@ export function AskBox({ ask, days, sites, onShowDay, onOpenSite }: Props) {
   const touch = useMedia("(pointer: coarse)");
   const restFocus = () => (touch ? form : input).current?.focus({ preventScroll: true });
 
+  const fromExample = useRef(false);
+  const askExample = (question: string) => {
+    fromExample.current = true;
+    ask.ask(question);
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return input.current?.focus();
@@ -60,6 +70,13 @@ export function AskBox({ ask, days, sites, onShowDay, onOpenSite }: Props) {
   // An answered question moves from the field to the card. One we did not understand stays, ready to fix.
   useEffect(() => {
     if (reply?.answer?.understood) setText((t) => (t.trim() === reply.question ? "" : t));
+  }, [reply]);
+
+  // An answer with its own suggestions takes the examples away, and the focus with them.
+  useEffect(() => {
+    if (fromExample.current && reply?.answer?.suggestions.length && document.activeElement === document.body)
+      restFocus();
+    fromExample.current = false;
   }, [reply]);
 
   const answer = reply?.answer;
@@ -85,7 +102,7 @@ export function AskBox({ ask, days, sites, onShowDay, onOpenSite }: Props) {
           ref={input}
           id="question"
           type="text"
-          placeholder={LABEL}
+          placeholder={PLACEHOLDER}
           maxLength={MAX_LENGTH}
           autoComplete="off"
           enterKeyHint="send"
@@ -110,7 +127,7 @@ export function AskBox({ ask, days, sites, onShowDay, onOpenSite }: Props) {
             <li key={question} className="flex max-w-[calc(100vw-5rem)] shrink-0 snap-start sm:max-w-none">
               <button
                 type="button"
-                onClick={() => ask.ask(question)}
+                onClick={() => askExample(question)}
                 // The browser leaves a half seen example where it is. A tap must not move the row, only the keyboard.
                 onFocus={({ currentTarget: chip }) => {
                   if (chip.matches(":focus-visible"))

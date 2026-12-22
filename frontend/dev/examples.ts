@@ -11,7 +11,8 @@
  *   /?fail=storms,calm   those routes fail and the rest work
  *   /?fail=ask           the ask box fails and the rest works
  *
- * The ask box knows the questions in ask-questions.json. Any other question is not understood.
+ * The ask box knows the questions in ask-questions.json and the ones we suggest on screen.
+ * Any other question is not understood.
  */
 import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -101,6 +102,17 @@ function answerWith(answer: Json, sites: Json[], limit: number, unit: Unit) {
   return answer;
 }
 
+/** A suggestion in one answer that asks the same as a question in the list. */
+const SAME_QUESTION: Record<string, string> = {
+  "which sites are calm tomorrow?": "where can we work tomorrow?",
+};
+
+const SITE_QUESTIONS = [
+  "can we work at hornsea tomorrow?",
+  "when can we work at hornsea?",
+  "where can we work tomorrow?",
+];
+
 async function askExample(
   asked: string,
   limit: number,
@@ -108,22 +120,28 @@ async function askExample(
   stormy: boolean,
   sites: Json,
 ): Promise<Json> {
-  const text = asked.toLowerCase();
+  const text = SAME_QUESTION[asked.toLowerCase()] ?? asked.toLowerCase();
   const list = (await load("ask-questions")) as Json[];
   const sample = stormy ? "sample-storm.json" : "sample.json";
-  const found = list.find((q) => q.question.toLowerCase() === text && q.sample === sample);
+  const same = list.filter((q) => q.question.toLowerCase() === text);
+  const found = same.find((q) => q.sample === sample);
   if (found) return answerWith(await load(found.example), sites.sites, limit, unit);
+  // An answer about the app itself has no topic. It is the same for every forecast.
+  if (same[0]) {
+    const answer = await load(same[0].example);
+    if (answer.topic === null) return answer;
+  }
 
-  // Two of the questions to tap have no file of their own, so they come from the other examples.
+  // Some of the questions to tap have no file of their own, so they come from the other examples.
+  // The site examples do not cover the stormy days.
+  if (stormy && SITE_QUESTIONS.includes(text))
+    return {
+      ...(await load("ask-too-far")),
+      topic: "work",
+      reason: "The stormy examples have no wind for the sites.",
+      suggestions: ["Is a storm coming?"],
+    };
   if (text === "can we work at hornsea tomorrow?") {
-    // The site examples do not cover the stormy days.
-    if (stormy)
-      return {
-        ...(await load("ask-too-far")),
-        topic: "work",
-        reason: "The stormy examples have no wind for the sites.",
-        suggestions: ["Is a storm coming?"],
-      };
     const site = sites.sites.find((s: Json) => s.id === "hornsea");
     const { date, wind, confidence } = site.days[1];
     return {
