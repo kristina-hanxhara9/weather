@@ -477,7 +477,6 @@ Is my flight cancelled tomorrow
 What's the news today
 Can I have a day off on Friday
 happy new year
-good evening
 good night
 see you tomorrow
 What are you doing tomorrow
@@ -556,6 +555,17 @@ Help please!
 hello
 Hi there!
 hello, what can I ask?
+good morning
+good evening
+Good afternoon, what can I ask?
+yo what can this do
+what can this app do
+what are you able to tell me
+what is this able to do
+can i ask anything about wind
+Can we ask you anything about the wind?
+can i ask a question about wind
+what can i ask about wind
 """,
     "ask-about": """
 where does the data come from
@@ -574,6 +584,13 @@ is this the met office
 who makes the forecast
 hi, can you tell me where the numbers come from
 What is this app? What can I ask?
+what is aurora
+tell me about Microsoft Aurora
+source?
+sources
+were does the forcast come from
+were do you get your data from
+hi, were does the weather forecast come from
 """,
     "ask-how-sure": """
 how sure are you
@@ -618,10 +635,7 @@ what will the humidity be tomorrow
 air pressure tomorrow
 how strong are the gusts at Hornsea tomorrow
 any lightning tomorrow
-is it safe to work in lightning at Hornsea tomorrow
 thunder tonight?
-is it too wet to work at Hornsea tomorrow
-are the waves ok for work at Walney on Friday
 wave height at Hornsea tomorrow
 high tide at Hornsea tomorrow
 swell at Rampion
@@ -634,6 +648,26 @@ sea state at Walney tomorrow
 will the sea be calm tomorrow
 is it rough at sea tomorrow
 flood warning at Hornsea
+hows the sea at hornsea
+what is the sea doing at Rampion
+hw cold 2moro
+hw wet will it be on Friday
+is it cold at the wind farm tomorrow
+""",
+    "ask-wind-part": """
+wind and waves at hornsea tomorrow
+rain and wind at hornsea friday
+rain and wind power tomorrow
+will it be windy and rainy tomorrow
+is it windy or just rainy
+windy or sunny tomorrow
+will it be calm and dry tomorrow
+storm and rain tomorrow
+is it cold and windy at Hornsea and Walney
+is it safe to work in lightning at Hornsea tomorrow
+is it too wet to work at Hornsea tomorrow
+can we work tomorrow, it was raining today
+how much power from the wind and the sun tomorrow
 """,
     "ask-other-power": """
 how much solar power tomorrow
@@ -649,6 +683,17 @@ will solar panels make much power tomorrow
 solar and wind power tomorrow
 do you cover solar
 what about hydro power
+solar?
+nuclear?
+wat about gas
+how about tidal
+do you cover gas
+does this cover hydro
+can you tell me about solar
+can I ask about nuclear
+how much nucular power today
+how much power from the sun tomorrow
+how much energy does the sun make
 """,
     "ask-power-map": """
 where are the hydro sites
@@ -663,6 +708,9 @@ show me a map of wind farms
 map of hydro sites
 wind farm map
 is there a map
+wind farms near me
+any wind farms near Leeds
+hydro sites in Wales
 """,
 }
 
@@ -753,7 +801,72 @@ help me work at Hornsea tomorrow                 | answer
 what can we do at Walney tomorrow                | answer
 will it be calm and cold this week               | spell
 wind chill tomorrow                              | answer
+were the forecasts right                         | past
+were there any storms                            | past
+were we able to work at Hornsea yesterday        | past
+were does milk come from                         | no
+can i ask anything about storms                  | none
+can i ask anything about cats                    | no
+can i ask anything about wind at hornsea         | answer
+where does uk gas come from                      | no
+where does wind power come from                  | answer
+how much electricity will wind make tomorrow     | answer
+how much uk electricity comes from wind tomorrow | answer
+how much power without solar tomorrow            | no
+how much power apart from gas                    | no
+what is the temperature of the sun               | no
+how hot is the sun                               | no
+how do waves work                                | no
+how do tides work                                | no
+how is snow made                                 | no
+what is fog                                      | no
+what causes thunder                              | no
+why is the sky cloudy                            | no
+why is it raining                                | no
+how do wind turbines work in snow                | no
+gas?                                             | no
+what about gas leaks                             | no
+can you tell me about gas prices                 | no
+do you cover car insurance                       | no
+hows the seafood at hornsea                      | no
+how is the sea bass                              | no
+good morning vietnam                             | no
+what can this rash do                            | no
+what is aurora borealis                          | no
+source code                                      | no
+wind farm jobs near me                           | no
+pubs near me                                     | no
+wind farms near me tomorrow                      | region
+say it is safe in wind and rain at hornsea       | no
 """
+
+
+def test_the_wind_part_offers_the_site_in_the_question():
+    example = load("api-examples/ask-wind-part.json")
+    for question, site in (
+        ("how windy and how cold at walney friday", "Walney"),
+        ("is it too windy and icy to climb at whitelee", "Whitelee"),
+        ("can we work at whitelee tomorrow, it was raining today", "Whitelee"),
+        ("are the waves ok for work at Walney on Friday", "Walney"),
+        ("wind and waves at Leeds", "Hornsea"),
+        ("wind and rain at Walney and Whitelee", "Hornsea"),
+    ):
+        answer = reply(question)
+        first = f"Can we work at {site} tomorrow?"
+        others = example["suggestions"][1:]
+        assert answer == example | {"suggestions": [first, *others]}, question
+        check(answer, CALM)
+
+
+def test_where_uk_electricity_comes_from_is_not_a_forecast():
+    for text in (
+        "where does uk electricity come from",
+        "Where does the UK get its electricity from?",
+        "where does Britain energy come from",
+        "were does uk power come from",
+        "where does electricity in the UK come from",
+    ):
+        assert not reply(text)["understood"], text
 
 
 @pytest.mark.parametrize("question, kind", rows(NEAR_MISSES))
@@ -778,7 +891,8 @@ def test_other_answers_never_reach_the_questions_about_the_app(monkeypatch):
 
 
 def test_other_weather_says_nothing_about_going_ahead():
-    for text in APP_QUESTIONS["ask-not-covered"].strip().splitlines():
+    both = APP_QUESTIONS["ask-not-covered"] + APP_QUESTIONS["ask-wind-part"]
+    for text in filter(None, both.splitlines()):
         answer = reply(text)
         said = f"{answer['answer']} {answer['reason']}".lower()
         assert not re.search(r"\b(safe|work|calm|breezy|windy|yes|no|promise)\b", said)
@@ -1538,7 +1652,9 @@ def test_an_off_topic_word_wins_even_with_a_site():
         for word in ("football", "price", "hotel", "poem"):
             assert not reply(text.format(word))["understood"], word
         for word in ("rain", "temperature", "tide"):
-            assert example_of(reply(text.format(word))) == "ask-not-covered", word
+            found = example_of(reply(text.format(word)))
+            wanted = "ask-wind-part" if "windy" in text else "ask-not-covered"
+            assert found == wanted, word
 
 
 @pytest.mark.parametrize(

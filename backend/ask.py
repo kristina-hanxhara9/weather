@@ -172,9 +172,9 @@ class Answers:
         date = tomorrow if tomorrow in self.work_dates else self.work_dates[0]
         return f"Which sites are calm {self.on(date)}?"
 
-    def three_suggestions(self):
-        first = self.forecast["sites"][0]
-        work = self.suggest("work" if self.work_dates else "calm", site=first)
+    def three_suggestions(self, site=None):
+        site = site or self.forecast["sites"][0]
+        work = self.suggest("work" if self.work_dates else "calm", site=site)
         return [work, self.suggest("power"), self.suggest("storms")]
 
     # When there is no forecast behind the answer
@@ -188,8 +188,9 @@ class Answers:
             suggestions=self.three_suggestions(),
         )
 
-    def about_us(self, kind):
+    def about_us(self, kind, sites=()):
         """A fixed answer about the app, or about something it does not cover."""
+        site = self.site(sites[0]) if len(sites) == 1 else None
         first = self.forecast["sites"][0]
         power, storms = self.suggest("power"), self.suggest("storms")
         asks = {
@@ -197,6 +198,7 @@ class Answers:
             about.ABOUT: ["What can I ask?"],
             about.HOW_SURE: [power],
             about.NOT_COVERED: self.three_suggestions(),
+            about.WIND_PART: self.three_suggestions(site),
             about.OTHER_POWER: [power],
             about.POWER_MAP: [self.suggest_calm_sites()],
         }[kind]
@@ -740,11 +742,16 @@ class Answers:
     # Choosing the answer
 
     def reply(self, text):
+        misread = about.misread(text)
+        if misread == about.NOT_UNDERSTOOD:
+            return self.not_understood()
+        if misread:
+            return self.about_us(misread)
         question = read(text, self.forecast["sites"], self.today)
         if question is None:
             # Only here, so these can never replace an answer about the wind
-            kind = about.kind_of(text, self.forecast["sites"], self.today)
-            return self.about_us(kind) if kind else self.not_understood()
+            kind, sites = about.kind_of(text, self.forecast["sites"], self.today)
+            return self.about_us(kind, sites) if kind else self.not_understood()
         answer = self.reply_to(question)
         if question.promise and answer["confidence"]:
             answer["answer"] = f"{CANNOT_PROMISE} {answer['answer']}"

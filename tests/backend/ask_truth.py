@@ -18,7 +18,7 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "data" / "api-examples"
 # Fixed answers about the app and about what it does not cover
 ABOUT_US = [
     json.loads((EXAMPLES / f"ask-{name}.json").read_text(encoding="utf-8"))
-    for name in "help about how-sure not-covered other-power power-map".split()
+    for name in "help about how-sure not-covered wind-part other-power power-map".split()
 ]
 
 ORDER = ("good", "rough", "hint")

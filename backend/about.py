@@ -1,8 +1,9 @@
 """Questions about the app itself, and about things it does not cover.
 
-This is only used when backend/question.py found no question about the wind, so it
-can never change another answer. Each kind has one fixed sentence in ANSWERS. No
-number here comes from a forecast, and nothing here says if work can go ahead.
+kind_of is only used when backend/question.py found no question about the wind, so it
+can never change another answer. The one exception is misread, for three questions
+that used to get a forecast by mistake. Each kind has one fixed sentence in ANSWERS.
+No number here comes from a forecast, and nothing here says if work can go ahead.
 
 Questions about the app must match a whole pattern from start to end, because "help
 me with my homework" shares a word with "help me". Questions about other weather may
@@ -17,7 +18,9 @@ from backend.question import (
     MOST_UNKNOWN,
     OTHER_PLACE_WORDS,
     OUR_WORDS,
+    WIND_FARM,
     Question,
+    about_work,
     find_places,
     is_digits,
     is_typo,
@@ -29,6 +32,7 @@ from backend.question import (
 
 HELP, ABOUT, HOW_SURE = "help", "about", "how sure"
 NOT_COVERED, OTHER_POWER, POWER_MAP = "not covered", "other power", "power map"
+WIND_PART, NOT_UNDERSTOOD = "wind part", "not understood"
 
 # The answer and the reason for each kind
 ONLY_WIND = "We only cover wind, so we cannot answer that."
@@ -50,6 +54,11 @@ ANSWERS = {
     NOT_COVERED: (
         ONLY_WIND,
         "This app does not forecast rain, temperature, waves, gusts or lightning.",
+    ),
+    WIND_PART: (
+        "We can only help with the wind part.",
+        "This app does not forecast rain, temperature, waves, gusts or lightning. "
+        "Try one of these.",
     ),
     OTHER_POWER: (
         ONLY_WIND,
@@ -104,6 +113,7 @@ WIND_THINGS = (
 APP_PATTERNS = {
     HELP: (
         r"(?:hello|hi|hey|hiya|hallo|hullo)(?: (?:there|hello|hi|all|again|everyone))?",
+        r"good (?:morning|afternoon|evening|day)(?: (?:all|everyone))?",
         r"(?:please )?(?:help|help me|help us)(?: out)?",
         r"(?:i|we) (?:need|want|would like)(?: some| a bit of)? help",
         r"(?:can|could|will|would) (?:you|someone|anyone) help(?: me| us)?(?: out)?",
@@ -121,6 +131,9 @@ APP_PATTERNS = {
         r"what(?: else)? (?:can|could|do) you "
         r"(?:do|answer|know|cover|understand|tell(?: me| us)?|help(?: me| us)? with)"
         r"(?: for (?:me|us))?(?: about)?",
+        rf"what (?:can|could) {IT} do(?: for (?:me|us))?",
+        rf"what (?:are|is) {IT} able to "
+        r"(?:do|answer|cover|tell(?: me| us)?|help(?: me| us)? with)(?: for (?:me|us))?",
         rf"what are (?:the|all the) {QUESTIONS} (?:that )?(?:i|we|you) (?:can|could) (?:ask|answer)",
         rf"(?:are there|do you have|is there)(?: any)? (?:other|more) {QUESTIONS}(?: to ask)?",
         rf"(?:(?:can|do|may|must) (?:i|we)|(?:i|we) can) (?:only|just) ask"
@@ -162,7 +175,10 @@ APP_PATTERNS = {
         rf"where (?:you|they) get(?: all)? {FORECASTS}(?: from)?",
         r"what (?:is|are)(?: the| your)?(?: data| forecast| weather)? sources?"
         rf"(?: (?:of|for) {FORECASTS})?",
-        r"(?:the |your )?(?:data|forecast) sources?",
+        r"(?:the |your )?(?:(?:data|forecast) )?sources?",
+        r"what is (?:(?:microsoft )?aurora|the aurora (?:model|forecast))",
+        r"(?:tell me )?about (?:microsoft )?aurora",
+        r"how does (?:microsoft )?aurora work",
         rf"where (?:does|do|is|are) {IT} (?:get|getting) {FORECASTS}(?: from)?",
         rf"who (?:makes|provides|supplies) {FORECASTS}",
         rf"whose (?:forecast|data) (?:is|are) {IT}",
@@ -216,7 +232,7 @@ APP_PATTERNS = {
 
 # Words around the question that change nothing
 FIRST = re.compile(
-    r"(?:hi there|hello there|hi|hello|hey|hiya|ok|okay|so|and|or|but|well|um|er|erm|oh"
+    r"(?:hi there|hello there|good (?:morning|afternoon|evening)|hi|hello|hey|hiya|yo|ok|okay|so|and|or|but|well|um|er|erm|oh"
     r"|sorry|please|also|just|then|excuse me|(?:im |i am )?just wondering"
     r"|(?:i have a )?(?:quick )?question|i wonder|(?:can|could|will|would) you "
     r"(?:please )?(?:tell|show) (?:me|us)|tell (?:me|us)|do you know"
@@ -234,6 +250,9 @@ SHORT = {
     "wot": "what",
     "wut": "what",
     "wht": "what",
+    "hw": "how",
+    "nucular": "nuclear",
+    "nuculear": "nuclear",
     "u": "you",
     "ur": "your",
     "r": "are",
@@ -281,7 +300,7 @@ WEATHER_TALK = w.words_of(
     "heavy heavily light shine shining bring coat wear fall falling settle settling melt "
     "cause mm cm inches inch air visibility black thick deep height heights size cover "
     "covered cloudless forecasted sea seas water conditions chill feel feels front snap "
-    "weather bright clear outdoors pour pouring rough rougher white why old high tall state "
+    "weather bright clear outdoors pour pouring rough rougher white old high tall state "
     "enough use used turn turning pressure wave uk app"
 )
 # A match or a train can be in a question that is really about rain.
@@ -322,11 +341,19 @@ SEA_STATE = re.compile(
     r"|\brough (?:is|are|will) the (?:sea|water)\b|\brough (?:out )?at sea\b"
     r"|\b(?:sea|seas|water) (?:is |are |will )?(?:be |get |going to be |looking |too |very )*"
     r"(?:rough|rougher|calm|calmer|choppy|flat|like)\b"
+    r"|\b(?:how|what) (?:is|are|about) the seas? (?:doing|at|in|off|near|around|on|zday|zplace)\b"
+    r"|\bhow (?:is|are) the seas?$"
     r"|\bwhite zday\b"  # a white Christmas
     r"|\bchoppy\b|\bwave (?:heights?|size|forecast|conditions?)\b|\bbig wave\b"
 )
 # Our words, but not about the weather
 NOT_WEATHER = re.compile(
+    # Someone who wants to know how the world works, as in "how do waves work"
+    r"\bwhy\b|\bwhat (?:makes?|causes?)\b|\bof the sun\b|\bwhere (?:do|does)\b.*\bfrom$"
+    r"|\bhow (?:do|does) (?:wind )?(?:turbines?|farms?) work\b"
+    rf"|\bhow (?:do|does|are|is) (?:the )?{ANY_WEATHER} (?:work|made|form|formed|happen)\b"
+    rf"|^what (?:is|are) (?:an? )?{ANY_WEATHER}$"
+    r"|\bhow (?:hot|big|old|far|high) (?:is|does|can|will) the sun\b|"
     # "I have a cold" and "a dry run", but not "a cold day"
     r"\ba (?:cold|hot|dry|wet|warm|cool|freezing)\b"
     r"(?! (?:zday|and|or|day|night|morning|afternoon|evening|week|spell|snap|front|one"
@@ -366,8 +393,26 @@ ASKS_AMOUNT = re.compile(
     rf"|\bpower from {any_of(SOURCES)}\b"
     r"|\bwill\b.*\b(?:make|makes|generate|produce)\b"
 )
+# "Solar?", "what about gas" and "do you cover nuclear"
+JUST_A_SOURCE = re.compile(
+    rf"(?:{any_of(CLEAR_SOURCES | {'nuclear'})}|(?:(?:so |and |ok )?(?:what|how) about"
+    r"|do(?:es)? (?:you|it|this|this app|the app)(?: also)? (?:cover|forecast|include|know about)"
+    r"|(?:(?:can|could|will) you )?tell (?:me|us) about|(?:can|could) (?:i|we) ask about)"
+    rf"(?: the)? {any_of(SOURCES)})(?: (?:and|or) {any_of(SOURCES)})*"
+    r"(?: (?:power|energy|electricity))?(?: (?:too|as well|instead|then|please|zday))*"
+)
+# Power from the sun or the sea, with no word such as "solar"
+NATURE_WORDS = "sun sunshine sunlight waves tide tides sea rain"
+NATURE = any_of(NATURE_WORDS.split())
+FROM_NATURE = re.compile(
+    rf"\b(?:power|energy|electricity|gw)\b.* from (?:the )?(?:wind (?:and|or) (?:the )?)?{NATURE}\b"
+    rf"|\bhow much (?:power|energy|electricity) (?:will|does|do|can|could|is) (?:the )?{NATURE}"
+    r" (?:make|making|give|generate|produce)\b"
+)
 NOT_AMOUNT = re.compile(
-    r"\bwhere\b|\bwhy\b|\bhow many (?:\w+ ){0,3}(?:sites|stations|plants|dams|panels)\b|\bshould (?:i|we)\b|\b(?:i|we) (?:need|want|get|buy|have)\b(?! from)"
+    # "How much power without solar" is about all the rest.
+    r"\b(?:without|except|excluding|besides|minus|not|apart|other than|ignoring)\b"
+    r"|\bwhere\b|\bwhy\b|\bhow many (?:\w+ ){0,3}(?:sites|stations|plants|dams|panels)\b|\bshould (?:i|we)\b|\b(?:i|we) (?:need|want|get|buy|have)\b(?! from)"
     rf"|\bsolar system\b|\bhow (?:do|does) {any_of(SOURCES)}(?: \w+)? work\b"
     r"|\bfor my\b|\bmuch (?:is|are|for)(?: an?| the)? (?:solar|hydro|nuclear|gas|coal|oil)"
     r"(?: \w+)?$|\bshares\b"
@@ -406,6 +451,9 @@ MAP_PATTERN = re.compile(
             rf"(?:show|show me|show us|find|find me|can i see|can we see|can you show me) "
             rf"{WHICH_ONES}{POWER_SITES}{PLACED}",
             rf"(?:the )?(?:nearest|closest) {POWER_SITES}{PLACED}",
+            # Wind farms near me
+            rf"{WHICH_ONES}{POWER_SITES}"
+            r" (?:(?:in|near|around|close to|off)(?: the)? )?(?:zplace|uk|me)",
             rf"(?:(?:is|are) there|do you have|have you got|show(?: me| us)?|where is"
             rf"|(?:can|could|may) (?:i|we) (?:see|have|get)|(?:i|we) (?:want|need)(?: to see)?)?"
             rf" ?{THE_MAP}(?: (?:of|with|showing|for) {WHICH_ONES}{POWER_SITES}{PLACED})?",
@@ -515,14 +563,28 @@ def app_question(text):
 
 
 def other_power(text, words):
-    sources = SOURCES & set(words)
+    here = set(words)
+    sources = SOURCES & here
     if re.search(r"\bwave (?:power|energy)\b", text):
         sources = sources | {"wave"}
+    if JUST_A_SOURCE.fullmatch(text):
+        return True
+    nature = FROM_NATURE.search(text)
+    if nature:
+        sources = sources | (here & w.words_of(NATURE_WORDS))
     if not sources or NOT_AMOUNT.search(text) or not ASKS_AMOUNT.search(text):
         return False
-    strange = set(words) - FINE_WITH_POWER - MASKS - sources
-    about_power = MAKES_POWER & set(words) or CLEAR_SOURCES & sources
+    strange = here - FINE_WITH_POWER - MASKS - sources
+    about_power = nature or MAKES_POWER & here or CLEAR_SOURCES & sources
     return bool(about_power) and not {x for x in strange if not is_digits(x)}
+
+
+def wind_too(text, words):
+    """Does it also ask about the wind, wind power or work?"""
+    here = set(WIND_FARM.sub("", text).split())
+    calm = here & w.CALM and not SEA_STATE.search(text)
+    asked = here & (w.WIND | w.WINDY | w.STORM | w.POWER) or calm
+    return bool(asked) or about_work(words, set())
 
 
 def other_weather(text, words):
@@ -557,7 +619,7 @@ def other_weather(text, words):
 
 
 def hide_names(text, sites, today):
-    """The question with "zday" for each day and "zplace" for each place."""
+    """The question with "zday" for each day and "zplace" for each place, and our sites."""
     spellings = site_spellings(sites)
     places = OTHER_PLACE_WORDS | {word for name, _ in spellings for word in name}
     words, written = split_words(text, today)
@@ -566,7 +628,8 @@ def hide_names(text, sites, today):
     # "Will there be sun" is not about Sunday.
     suns = {i for i, x in enumerate(words) if x == "sun" and i}
     used -= {i for i in suns if words[i - 1] in BEFORE_SUN}
-    kinds = find_places(words, used, spellings, Question())
+    question = Question()
+    kinds = find_places(words, used, spellings, question)
     hidden = []
     for i, word in enumerate(words):
         if i in used:
@@ -575,26 +638,75 @@ def hide_names(text, sites, today):
             word = "uk" if kinds[i] == "uk" else "zplace"
         if word not in {"zday", "zplace", "uk"} or hidden[-1:] != [word]:
             hidden.append(word)
-    return spell_out(hidden)
+    return spell_out(hidden), question.sites
+
+
+def tidy(text):
+    """The question in plain words, or None when it gives us orders."""
+    plain = " ".join(re.sub(r"[\W_]+", " ", text).split())
+    return None if ORDERS.search(ASKS_ABOUT_PROMPTS.sub("", plain)) else plain
+
+
+# Three questions that question.py reads as a forecast question by mistake. Keep these
+# narrow, because they are the only ones that take the place of another answer.
+WERE_FOR_WHERE = re.compile(r"were (?=(?:do|does|is|are)\b)")
+ANYTHING_ABOUT_WIND = re.compile(
+    r"(?:can|could|may) (?:i|we) ask(?: you)? "
+    r"(?:anything|something|(?:a |any |some )?questions?) about (?:the )?wind"
+    r"|what(?: else)? (?:can|could|may) (?:i|we) ask(?: you)? about (?:the )?wind"
+)
+UK = r"(?:uk|united kingdom|britain|british)"
+UK_POWER = r"(?:electricity|power|energy)"
+UK_POWER_SOURCE = re.compile(
+    rf"where (?:does|do) (?:the |all the )?{UK} {UK_POWER} come from"
+    rf"|where does (?:the )?{UK_POWER} in (?:the )?{UK} come from"
+    rf"|where does (?:the )?{UK} get (?:its |it is )?{UK_POWER}(?: from)?"
+)
+
+
+def misread(text):
+    """The right kind for a question that would get a forecast by mistake, or None."""
+    plain = tidy(plain_text(text))
+    if not plain:
+        return None
+    words = mend_more(plain.split(), frozenset())
+    said = LAST.sub("", " ".join(SHORT.get(word, word) for word in words))
+    opening = FIRST.match(said)
+    for sentence in (said, said[opening.end() :] if opening else said):
+        if ANYTHING_ABOUT_WIND.fullmatch(sentence):
+            return HELP
+        were = WERE_FOR_WHERE.match(sentence)
+        if were:
+            sentence = f"where {sentence[were.end() :]}"
+            if APP_PATTERNS[ABOUT].fullmatch(sentence):
+                return ABOUT
+        if UK_POWER_SOURCE.fullmatch(sentence):
+            return NOT_UNDERSTOOD
+    return None
 
 
 def kind_of(text, sites, today):
-    """Which fixed answer fits a question we did not understand. None when unsure."""
+    """Which fixed answer fits a question we did not understand, and our sites in it.
+
+    The kind is None when we are not sure.
+    """
     text = plain_text(text)
-    plain = " ".join(re.sub(r"[\W_]+", " ", text).split())
-    if ORDERS.search(ASKS_ABOUT_PROMPTS.sub("", plain)):
-        return None
+    plain = tidy(text)
+    if not plain:
+        return None, []
     kind = app_question(text)
     if kind:
-        return kind
-    if NOT_WEATHER.search(plain):
-        return None
-    text = hide_names(text, sites, today)
+        return kind, []
+    text, named = hide_names(text, sites, today)
     words = text.split()
     if MAP_WORDS.search(text) and MAP_PATTERN.fullmatch(LAST.sub("", text)):
-        return POWER_MAP
+        return POWER_MAP, named
     if other_power(text, words):
-        return OTHER_POWER
+        # "Power from the wind and the sun" is partly for us.
+        both = FROM_NATURE.search(text) and {"wind", "winds"} & set(words)
+        return WIND_PART if both else OTHER_POWER, named
+    if NOT_WEATHER.search(plain) or NOT_WEATHER.search(text):
+        return None, named
     if other_weather(text, words):
-        return NOT_COVERED
-    return None
+        return WIND_PART if wind_too(text, words) else NOT_COVERED, named
+    return None, named
