@@ -1,7 +1,8 @@
 name: Update forecast
 on:
   schedule:
-    - cron: "30 8,10,20,22 * * *"
+    # GitHub starts these late or skips some, so there are many. Most finish in seconds.
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,17 +12,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 270
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uv run --no-dev python -m pipeline.build
-      - name: Save only when the forecast changed
-        run: |
-          git add data/latest.json
-          if git diff --cached --quiet; then echo "Already up to date"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update forecast"
-          git pull --rebase
-          git push
+      - run: .github/update.sh

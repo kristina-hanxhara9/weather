@@ -35,4 +35,6 @@ Current phase: 5
 - `vercel.json` runs the frontend and the backend as two services. `backend/requirements.txt` is what the site installs, so keep it small. The data job packages are in the `pipeline` group in `pyproject.toml`.
 - The live site reads each new forecast from the public GitHub address. If the repository becomes private, that stops working and needs another way.
 - On wide screens the map used to slide over the site list when scrolling. Fixed on 22 December 2026.
-- A second automatic update ran on 22 December 2026 at 16:01 UTC. It worked, but it was hours late again. Still to solve in phase 5.
+- A second automatic update ran on 22 December 2026 at 16:01 UTC. It worked, but it was hours late again.
+- Late updates. The last 59 forecasts came out about 8 hours after their start time, nearly always between 08:02 and 08:08 or 20:03 and 20:09 UTC. Only GitHub is late. `.github/update.sh` now runs every two hours, and a job that starts up to three hours early waits for the new forecast. Tested with a pretend clock, not yet seen working on GitHub.
+- The Aurora file has wind, temperature, pressure and humidity. It has no rain, so it cannot forecast hydro power.
