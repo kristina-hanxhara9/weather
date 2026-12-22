@@ -151,3 +151,12 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - A wind number in the question does not change the limit. The answer always uses the limit that was sent and names it.
 - A question that asks us to drop the label or give an exact number for a far day gets the normal Early hint answer.
 - A small spelling mistake is fine. When two readings are equally likely, do not guess. Say we did not understand.
+
+## Power sites
+
+`data/power-sites.json` is not a route. It is a fixed list of working wind and hydro sites, so the frontend loads the file itself. `scripts/power_sites.py` makes it from the UK government list. Nobody edits it by hand.
+
+- `kind` is `onshore`, `offshore`, `hydro` or `pumped`. The words are "Wind farm on land", "Wind farm at sea", "Hydro" and "Pumped hydro".
+- These are places only. Never show a forecast, a power number or a count for them.
+- Some places at sea are rough, up to about 30 km out. The list also misses some older hydro stations. Say both in plain words where the layer is explained.
+- Show this credit with the layer. "Contains public sector information licensed under the Open Government Licence v3.0." Name the Renewable Energy Planning Database and the month in `published`.
