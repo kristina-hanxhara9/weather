@@ -184,6 +184,14 @@
     "now": "2026-12-21T21:30:00Z"
   },
   {
+    "example": "ask-wind-part",
+    "question": "Wind and waves at Hornsea tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
     "example": "ask-other-power",
     "question": "How much solar power tomorrow?",
     "limit": 8,

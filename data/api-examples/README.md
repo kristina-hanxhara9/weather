@@ -154,12 +154,13 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 
 **Questions about the app**
 
-These answers only ever stand in for `ask-not-understood`. A question that gets any other answer must keep it, word for word. They are fixed sentences with no forecast behind them, so `confidence`, `topic`, `place` and `date` are `null`. The words "We cannot promise that." never go in front of them.
+These answers only ever stand in for `ask-not-understood`. A question that gets any other answer must keep it, word for word. There are three exceptions, because the old answers were wrong. "Were does the forecast come from", with that spelling mistake, gets `ask-about`. "Can I ask anything about wind" gets `ask-help`. "Where does UK electricity come from" gets `ask-not-understood`. They are fixed sentences with no forecast behind them, so `confidence`, `topic`, `place` and `date` are `null`. The words "We cannot promise that." never go in front of them.
 
 - `ask-help` is for what can I ask, can I ask any question here, what questions can be asked, only the prompted ones, what can you do, help and a plain hello.
 - `ask-about` is for where the data comes from, how this works, what this app is and which forecast it uses.
 - `ask-how-sure` is for how sure, accurate or reliable the app is, with no site, day or topic in the question.
 - `ask-not-covered` is for other weather. That is rain, snow, hail, fog, frost, ice, sun, cloud, heat, cold, temperature, humidity, pressure, waves, swell, tides, rough sea, gusts, lightning and thunder. It never says anything about whether work can go ahead, even with a site or a day in the question.
+- `ask-wind-part` is for a question that asks about the wind, wind power or work and also names other weather, when it was not understood as a wind question. With exactly one listed site in the question, the first suggestion names that site. With none or several, it names Hornsea.
 - `ask-other-power` is for how much power comes from hydro, solar, nuclear, gas, coal, tidal and so on.
 - `ask-power-map` is for where the wind farms or hydro sites are, or a map of them.
 - When a question fits none of these clearly, it stays `ask-not-understood`. A question about something else that only shares a word, such as "help me with my homework" or "can I ask for a refund", stays there too.
