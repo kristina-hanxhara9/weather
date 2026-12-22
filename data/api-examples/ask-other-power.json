@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "We only cover wind, so we cannot answer that.",
+  "reason": "This app does not forecast hydro, solar or other kinds of power.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "How much wind power will the UK make tomorrow?"
+  ]
+}

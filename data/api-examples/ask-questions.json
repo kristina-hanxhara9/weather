@@ -152,6 +152,54 @@
     "now": "2026-12-21T21:30:00Z"
   },
   {
+    "example": "ask-help",
+    "question": "What can I ask?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-about",
+    "question": "Where does the data come from?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-how-sure",
+    "question": "How sure are you?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-not-covered",
+    "question": "Will it rain tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-other-power",
+    "question": "How much solar power tomorrow?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
+    "example": "ask-power-map",
+    "question": "Where are the hydro sites?",
+    "limit": 8,
+    "unit": "mph",
+    "sample": "sample.json",
+    "now": "2026-12-21T21:30:00Z"
+  },
+  {
     "example": "ask-week",
     "question": "Is it going to be a windy week?",
     "limit": 8,

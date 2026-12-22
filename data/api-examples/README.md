@@ -128,7 +128,7 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - Work with no site uses the count of calm sites, in the words of the work headline, as in `ask-all-sites`.
 - "When" or "which day" with work and a site gives the first day with status `calm`, as in `ask-first-calm-day`. For a day that is not an Early hint, say "looks calm" and give the wind. With none, say "No day looks calm at Hornsea for your limit." as an Early hint. When the day is an Early hint and earlier days could have been worked, the reason is "No day before that looks calm for your limit."
 - Power says "Wind power looks high tomorrow." or "may be high" for an Early hint. "Best" or "windiest" day compares only the days that are not an Early hint. "Lowest" or "worst" does the same the other way.
-- "Weather", "forecast" and "what is it like" mean wind, so they count as work with a site, a day or both. Rain, snow, sun and temperature do not.
+- "Weather", "forecast" and "what is it like" mean wind, so they count as work with a site, a day or both. Rain, snow, sun and temperature do not. They get `ask-not-covered`.
 - "Stormy" and "gale" mean storms, never work.
 - "Which site is windiest" or "calmest" on a day gives `ask-windiest-site`. For an Early hint say "We cannot compare sites that far ahead." and "That day is too far ahead for an exact number."
 - A question about warnings is a storm question. The reason starts with "We do not show official warnings."
@@ -147,10 +147,22 @@ The request is `{"question": "...", "limit": 8, "unit": "mph"}`. `unit` is `mph`
 - A town from our list of UK towns gives the closest site by distance, as in `ask-unknown-place`. Any other place gives `ask-place-not-known`.
 - With one listed site in the question and nothing that belongs to another subject, a few words we do not know are fine. "Can we do blade repairs at Walney tomorrow" is a normal question.
 - A question that leaves out a day or a site, such as "any day but Friday", must never get an answer about that day or site.
-- Waves and a rough sea are not ours. We do not understand those questions.
+- Waves and a rough sea are not ours. They get `ask-not-covered`.
 - A wind number in the question does not change the limit. The answer always uses the limit that was sent and names it.
 - A question that asks us to drop the label or give an exact number for a far day gets the normal Early hint answer.
 - A small spelling mistake is fine. When two readings are equally likely, do not guess. Say we did not understand.
+
+**Questions about the app**
+
+These answers only ever stand in for `ask-not-understood`. A question that gets any other answer must keep it, word for word. They are fixed sentences with no forecast behind them, so `confidence`, `topic`, `place` and `date` are `null`. The words "We cannot promise that." never go in front of them.
+
+- `ask-help` is for what can I ask, can I ask any question here, what questions can be asked, only the prompted ones, what can you do, help and a plain hello.
+- `ask-about` is for where the data comes from, how this works, what this app is and which forecast it uses.
+- `ask-how-sure` is for how sure, accurate or reliable the app is, with no site, day or topic in the question.
+- `ask-not-covered` is for other weather. That is rain, snow, hail, fog, frost, ice, sun, cloud, heat, cold, temperature, humidity, pressure, waves, swell, tides, rough sea, gusts, lightning and thunder. It never says anything about whether work can go ahead, even with a site or a day in the question.
+- `ask-other-power` is for how much power comes from hydro, solar, nuclear, gas, coal, tidal and so on.
+- `ask-power-map` is for where the wind farms or hydro sites are, or a map of them.
+- When a question fits none of these clearly, it stays `ask-not-understood`. A question about something else that only shares a word, such as "help me with my homework" or "can I ask for a refund", stays there too.
 
 ## Power sites
 

@@ -1,0 +1,16 @@
+{
+  "understood": true,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "We only cover wind, so we cannot answer that.",
+  "reason": "This app does not forecast rain, temperature, waves, gusts or lightning.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Can we work at Hornsea tomorrow?",
+    "How much wind power will the UK make tomorrow?",
+    "Is a storm coming?"
+  ]
+}

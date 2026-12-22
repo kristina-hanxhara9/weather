@@ -1,0 +1,16 @@
+{
+  "understood": true,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "You can ask about wind in the UK for the next 10 days.",
+  "reason": "Ask about wind power, work days, storms or calm spells. You can name a day or one of our 13 sites.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "How much wind power will the UK make tomorrow?",
+    "When can we work at Hornsea?",
+    "Is a storm coming?"
+  ]
+}

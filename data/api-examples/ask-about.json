@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "We turn a public weather forecast into plain answers about wind.",
+  "reason": "The forecast is Microsoft Aurora, shared by the US weather agency NOAA.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "What can I ask?"
+  ]
+}

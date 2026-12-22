@@ -1,0 +1,14 @@
+{
+  "understood": true,
+  "topic": null,
+  "place": null,
+  "date": null,
+  "answer": "Our map can show the UK's working wind farms and hydro sites.",
+  "reason": "Press Show wind and hydro sites under the map.",
+  "values": {},
+  "confidence": null,
+  "note": null,
+  "suggestions": [
+    "Which sites are calm tomorrow?"
+  ]
+}
