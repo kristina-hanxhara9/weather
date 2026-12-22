@@ -9,7 +9,7 @@ Current phase: 5
 | 2 Rules and backend | done |
 | 3 Main screen | done |
 | 4 Ask | done |
-| 5 Updates and launch | not started |
+| 5 Updates and launch | in progress |
 | 6 Polish | not started |
 
 ## Notes for the next session
@@ -31,3 +31,8 @@ Current phase: 5
 - Ask matches words and does not understand meaning. Some figures of speech still get a wind answer, and some fair questions are not understood. It has no Ollama option yet, which the plan lists as optional.
 - Small difference left alone. For a wind just over the too windy line, the site list says "over 27 mph" and Ask says "about 27 mph".
 - The first automatic update ran on 22 December 2026 at 03:26 UTC, about five hours after its 22:30 slot. It worked and had nothing new to save. By 13:45 UTC the 08:30 and 10:30 runs had not appeared, although a new forecast was out at 08:03. Look at this in phase 5.
+- The site went live on 22 December 2026 at https://weather-rouge-mu.vercel.app from this repository. Every route and ten Ask questions gave the same answers there as on the local copy.
+- `vercel.json` runs the frontend and the backend as two services. `backend/requirements.txt` is what the site installs, so keep it small. The data job packages are in the `pipeline` group in `pyproject.toml`.
+- The live site reads each new forecast from the public GitHub address. If the repository becomes private, that stops working and needs another way.
+- On wide screens the map used to slide over the site list when scrolling. Fixed on 22 December 2026.
+- A second automatic update ran on 22 December 2026 at 16:01 UTC. It worked, but it was hours late again. Still to solve in phase 5.
