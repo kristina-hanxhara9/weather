@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import outline from "../data/outline.json";
 import { useMedia } from "../hooks/useMedia";
+import { usePowerSites } from "../hooks/usePowerSites";
 import { fitView, spread, toPath, type Size } from "../lib/geo";
 import type { MapHandle } from "../lib/mapLibre";
 import { windSpeed, type Unit } from "../lib/format";
+import { showBetween } from "../lib/scroll";
 import { CONFIDENCE, DAY_OVER, NO_DAY, statusWords } from "../lib/words";
 import type { PowerLevel, Site } from "../types";
 import { GaleMark, Icon, StatusMark } from "./icons";
+import { PowerDots, PowerLabel, usePowerTaps } from "./PowerLayer";
+import { PowerNotes, PowerSwitch } from "./PowerPanel";
+import { PowerSiteSheet } from "./PowerSiteSheet";
 import { WindLines } from "./WindLines";
 
 const land = outline as GeoJSON.FeatureCollection<GeoJSON.MultiPolygon, { part: "uk" | "ireland" }>;
@@ -14,6 +19,8 @@ const LAND_FILL = { uk: "#fdf8ea", ireland: "#eff3e6" };
 const DOT = 44;
 /** From the middle of a dot to the outside of its focus ring. */
 const RING = DOT / 2 + 6;
+/** Close enough to tell one small mark from the next. */
+const CLOSE_UP = 7;
 
 function hasWebGL(): boolean {
   try {
@@ -154,11 +161,51 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
   const move = (to: number) =>
     buttons.current[(to + ordered.length) % ordered.length]?.focus({ preventScroll: true });
 
+  // The other wind and hydro sites. They are off until someone asks for them.
+  const [showPower, setShowPower] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
+  const power = usePowerSites(showPower);
+  const powerSites = showPower ? power.data?.sites : undefined;
+  const powerPoints = powerSites?.map((s) => project(s.lon, s.lat)) ?? [];
+  const toggle = useRef<HTMLButtonElement>(null);
+  const listButton = useRef<HTMLButtonElement>(null);
+  const label = useRef<HTMLDivElement>(null);
+  usePowerTaps(powerSites !== undefined, {
+    box,
+    points: powerPoints,
+    size,
+    open: picked !== null,
+    onPick: setPicked,
+    onEscape: () => {
+      if (label.current?.contains(document.activeElement)) listButton.current?.focus();
+      setPicked(null);
+    },
+  });
+  // The button to try again goes away once the list is here, so the switch next to it takes the focus.
+  const retryPower = () => {
+    toggle.current?.focus();
+    power.retry();
+  };
+  const closeList = (chosen: number | null) => {
+    setListOpen(false);
+    const site = chosen === null ? undefined : powerSites?.[chosen];
+    if (!site) return;
+    setPicked(chosen);
+    const arrive = () => requestAnimationFrame(() => label.current?.focus({ preventScroll: true }));
+    // The page is held still until the sheet is gone.
+    requestAnimationFrame(() => {
+      showBetween(box.current!, "[data-day-bar]");
+      if (map) map.panTo(site.lon, site.lat, arrive, CLOSE_UP);
+      else arrive();
+    });
+  };
+
   return (
     <div className="relative">
       <div
         ref={box}
-        className="relative h-[clamp(21.5rem,calc(100svh-25rem),min(33rem,132vw))] w-full sm:h-[clamp(27rem,calc(100svh-35rem),40rem)] lg:h-[min(44rem,max(34rem,calc(100dvh-12.5rem)))]"
+        className="relative data-near-site:[&_.maplibregl-canvas-container]:cursor-pointer h-[clamp(21.5rem,calc(100svh-25rem),min(33rem,132vw))] w-full sm:h-[clamp(27rem,calc(100svh-35rem),40rem)] lg:h-[min(44rem,max(34rem,calc(100dvh-12.5rem)))]"
       >
         {measured && (
           <svg
@@ -189,6 +236,15 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
           data-map-ready={map ? "" : undefined}
         />
         {measured && !lessMotion && !paused && <WindLines {...size} level={level} />}
+        {measured && powerSites && (
+          <PowerDots
+            sites={powerSites}
+            points={powerPoints}
+            size={size}
+            degree={project(1, 54).x - project(0, 54).x}
+            picked={picked}
+          />
+        )}
 
         {measured && ordered.length > 0 && (
           <div
@@ -267,7 +323,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
           </div>
         )}
 
-        <div ref={controls} className="absolute top-0 left-0 flex flex-col gap-2">
+        <div ref={controls} data-map-buttons className="absolute top-0 left-0 flex flex-col gap-2">
           {map && (
             <>
               <MapButton label="Zoom in" onClick={map.zoomIn}>
@@ -287,27 +343,51 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
             </MapButton>
           )}
         </div>
+        {powerSites && picked !== null && (
+          <PowerLabel
+            ref={label}
+            sites={powerSites}
+            points={powerPoints}
+            size={size}
+            picked={picked}
+            canZoom={map?.canZoomIn() ?? false}
+            controls={controls}
+          />
+        )}
       </div>
 
       <div className="mt-2 text-base text-soft">
-        <ul
-          className="flex flex-wrap gap-x-4 gap-y-1.5 font-medium text-ink"
-          aria-label="What the marks mean"
-        >
-          {(["calm", "check", "windy"] as const).map((s) => (
-            <li key={s} className="flex items-center gap-1.5">
-              <StatusMark status={s} size={22} />
-              {statusWords(s, "good")}
-            </li>
-          ))}
-          {galeIds.length > 0 && (
-            <li className="flex items-center gap-1.5">
-              <GaleMark size={22} />
-              Gale or stronger possible
-            </li>
-          )}
-        </ul>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-4">
+          <ul className="contents font-medium text-ink" role="list" aria-label="What the marks mean">
+            {(["calm", "check", "windy"] as const).map((s) => (
+              <li key={s} className="flex items-center gap-1.5">
+                <StatusMark status={s} size={22} />
+                {statusWords(s, "good")}
+              </li>
+            ))}
+            {galeIds.length > 0 && (
+              <li className="flex items-center gap-1.5">
+                <GaleMark size={22} />
+                Gale or stronger possible
+              </li>
+            )}
+          </ul>
+          <PowerSwitch
+            ref={toggle}
+            on={showPower}
+            onToggle={() => {
+              setShowPower(!showPower);
+              setPicked(null);
+            }}
+          />
+        </div>
         {over && <p className="mt-1.5 font-medium text-ink">{DAY_OVER}</p>}
+        <PowerNotes
+          on={showPower}
+          list={{ ...power, retry: retryPower }}
+          onList={() => setListOpen(true)}
+          listButton={listButton}
+        />
         {!lessMotion && (
           <p className="mt-1.5 text-[0.9rem]">
             The moving lines are decoration. They do not show which way the wind blows.
@@ -330,6 +410,7 @@ export function WindMap({ sites, date, galeIds, level, unit, limit, over, onSite
           </p>
         )}
       </div>
+      {listOpen && powerSites && <PowerSiteSheet sites={powerSites} onClose={closeList} />}
     </div>
   );
 }

@@ -179,8 +179,9 @@ export interface MapHandle {
   zoomIn: () => void;
   zoomOut: () => void;
   goHome: (view: View) => void;
-  /** Slides the map to a place, then calls back when it is still. */
-  panTo: (lon: number, lat: number, done: () => void) => void;
+  /** Slides the map to a place, then calls back when it is still. It can also zoom in to at least a level. */
+  panTo: (lon: number, lat: number, done: () => void, closer?: number) => void;
+  canZoomIn: () => boolean;
   /** Keeps town names away from these points on the screen. */
   keepClear: (points: Point[]) => void;
   destroy: () => void;
@@ -236,11 +237,12 @@ export function createMap({ container, view, gentle, onReady, onMove, onTiles, o
       map.setMinZoom(next.zoom);
       map.jumpTo({ center: next.center, zoom: next.zoom });
     },
-    panTo: (lon, lat, done) => {
+    panTo: (lon, lat, done, closer = 0) => {
       map.stop();
       map.once("moveend", done);
-      map.panTo([lon, lat], { duration });
+      map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), closer), duration });
     },
+    canZoomIn: () => map.getZoom() < map.getMaxZoom() - 0.01,
     keepClear: (points) =>
       map.getSource<GeoJSONSource>("dots")?.setData({
         type: "FeatureCollection",

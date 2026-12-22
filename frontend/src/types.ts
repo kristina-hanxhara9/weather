@@ -137,3 +137,19 @@ export interface Answer {
   note: string | null;
   suggestions: string[];
 }
+
+/** One place in data/power-sites.json. It is a place only and has no forecast. */
+export type PowerSiteKind = "onshore" | "offshore" | "hydro" | "pumped";
+
+export interface PowerSite {
+  name: string;
+  kind: PowerSiteKind;
+  lat: number;
+  lon: number;
+}
+
+export interface PowerSites {
+  /** The month of the government list, for example "October 2026". */
+  published: string;
+  sites: PowerSite[];
+}

@@ -1,4 +1,5 @@
 import { updatedText } from "../lib/format";
+import { PowerCredit } from "./PowerPanel";
 
 const DOI = "https://doi.org/10.1175/BAMS-D-24-0057.1";
 
@@ -52,6 +53,9 @@ export function Footer({ built }: { built: string | undefined }) {
             BMRS data
           </a>{" "}
           © Elexon Limited copyright and database right 2026
+        </li>
+        <li>
+          Wind and hydro sites. <PowerCredit />
         </li>
         <li className="font-medium text-ink">
           Not connected to or approved by Microsoft, NOAA or any wind farm owner.

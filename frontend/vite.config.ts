@@ -17,7 +17,11 @@ export default defineConfig(({ command, mode }) => {
   const useExamples = command === "serve" && mode === "examples";
   return {
     plugins: [react(), tailwindcss(), nameInHtml, useExamples && examples()],
-    server: { proxy: useExamples ? undefined : backend },
+    server: {
+      proxy: useExamples ? undefined : backend,
+      // The list of wind and hydro sites lives in the data folder, next to this one.
+      fs: { allow: [".", "../data/power-sites.json"] },
+    },
     preview: { proxy: backend },
     // The map library is large on purpose. It loads on its own, after the words are on screen.
     build: { chunkSizeWarningLimit: 1200 },
