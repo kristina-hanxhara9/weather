@@ -88,8 +88,8 @@ export function PowerNotes({ on, list, onList, listButton }: NotesProps) {
             </button>
           </div>
           <p className="mt-1.5">
-            The small marks are places only. They have no forecast. Some places at sea are rough. The list
-            misses some older hydro stations.
+            The small marks show places only. They have no forecast. Some wind farms at sea are not shown in
+            exactly the right place. The list misses some older hydro stations.
           </p>
           <p className="mt-1">
             <PowerCredit published={data.published} />
