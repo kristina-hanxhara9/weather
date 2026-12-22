@@ -2,13 +2,19 @@
 name = "windwise"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["numpy", "h5py", "fsspec", "aiohttp", "requests", "fastapi", "uvicorn"]
+# Only what the backend needs, because the website installs these.
+dependencies = ["fastapi", "uvicorn"]
 
 [dependency-groups]
+pipeline = ["numpy", "h5py", "fsspec", "aiohttp", "requests"]
 dev = ["pytest", "httpx", "ruff"]
 
 [tool.uv]
 package = false
+default-groups = ["dev", "pipeline"]
+
+[tool.vercel]
+entrypoint = "backend.main:app"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]

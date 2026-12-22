@@ -1180,12 +1180,7 @@ name = "windwise"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "aiohttp" },
     { name = "fastapi" },
-    { name = "fsspec" },
-    { name = "h5py" },
-    { name = "numpy" },
-    { name = "requests" },
     { name = "uvicorn" },
 ]
 
@@ -1195,15 +1190,17 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
-
-[package.metadata]
-requires-dist = [
+pipeline = [
     { name = "aiohttp" },
-    { name = "fastapi" },
     { name = "fsspec" },
     { name = "h5py" },
     { name = "numpy" },
     { name = "requests" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi" },
     { name = "uvicorn" },
 ]
 
@@ -1212,6 +1209,13 @@ dev = [
     { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
+]
+pipeline = [
+    { name = "aiohttp" },
+    { name = "fsspec" },
+    { name = "h5py" },
+    { name = "numpy" },
+    { name = "requests" },
 ]
 
 [[package]]
