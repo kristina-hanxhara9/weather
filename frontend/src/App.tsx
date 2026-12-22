@@ -107,7 +107,9 @@ export default function App() {
   );
   const layout =
     "flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-12";
-  const mapSpot = "lg:sticky lg:top-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-start";
+  // The spot is as tall as the rows beside it. The map sticks inside it, so it stops above the site list.
+  const mapSpot = "lg:col-start-2 lg:row-span-3 lg:row-start-1";
+  const mapStick = "lg:sticky lg:top-6";
 
   let body;
   if (noDays && (overview.loading || !overview.problem)) {
@@ -125,7 +127,9 @@ export default function App() {
             </div>
           )}
         </div>
-        <div className={mapSpot}>{map}</div>
+        <div className={mapSpot}>
+          <div className={mapStick}>{map}</div>
+        </div>
       </div>
     );
   } else if (noDays) {
@@ -141,7 +145,9 @@ export default function App() {
           </p>
           <RetryButton onRetry={retryAll} busy={busy} />
         </div>
-        <div className={mapSpot}>{map}</div>
+        <div className={mapSpot}>
+          <div className={mapStick}>{map}</div>
+        </div>
       </div>
     );
   } else {
@@ -160,14 +166,16 @@ export default function App() {
             </>
           )}
         </div>
-        <div
-          ref={mapBox}
-          role="group"
-          tabIndex={-1}
-          aria-label={`Map for ${longDay(day!.date)}`}
-          className={`rounded-[28px] ${mapSpot}`}
-        >
-          {map}
+        <div className={mapSpot}>
+          <div
+            ref={mapBox}
+            role="group"
+            tabIndex={-1}
+            aria-label={`Map for ${longDay(day!.date)}`}
+            className={`rounded-[28px] ${mapStick}`}
+          >
+            {map}
+          </div>
         </div>
         <DaySlider days={days} index={index} onIndex={setIndex} />
         <section aria-label="The forecast for the chosen day">
