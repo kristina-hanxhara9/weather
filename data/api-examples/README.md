@@ -160,7 +160,7 @@ These answers only ever stand in for `ask-not-understood`. A question that gets 
 - `ask-about` is for where the data comes from, how this works, what this app is and which forecast it uses.
 - `ask-how-sure` is for how sure, accurate or reliable the app is, with no site, day or topic in the question.
 - `ask-not-covered` is for other weather. That is rain, snow, hail, fog, frost, ice, sun, cloud, heat, cold, temperature, humidity, pressure, waves, swell, tides, rough sea, gusts, lightning and thunder. It never says anything about whether work can go ahead, even with a site or a day in the question.
-- `ask-wind-part` is for a question that asks about the wind, wind power or work and also names other weather, when it was not understood as a wind question. With exactly one listed site in the question, the first suggestion names that site. With none or several, it names Hornsea.
+- `ask-wind-part` is for a question that asks about the wind, wind power, work, storms or calm weather and also names other weather, when it was not understood as a wind question. With exactly one listed site in the question, the first suggestion names that site. With none or several, it names Hornsea.
 - `ask-other-power` is for how much power comes from hydro, solar, nuclear, gas, coal, tidal and so on.
 - `ask-power-map` is for where the wind farms or hydro sites are, or a map of them.
 - When a question fits none of these clearly, it stays `ask-not-understood`. A question about something else that only shares a word, such as "help me with my homework" or "can I ask for a refund", stays there too.

@@ -26,7 +26,7 @@ Current phase: 5
 - Known and left for polish. On a small phone the day bar covers southern England until you scroll. The coastline is rough when zoomed in. Not tested on a real phone, Safari or Firefox.
 - For launch, `data/latest.json` must be part of the Vercel deploy, because it is the fallback when GitHub cannot be reached.
 - Phase 4 finished on 22 December 2026. Ask works with no AI and no key. `backend/question.py` reads the question, `days.py`, `places.py` and `words.py` help it, and `ask.py` writes the answer with `rules.py`.
-- The Ask rules and 32 example answers are in `data/api-examples/`. `tests/backend/ask_truth.py` works out every expected sentence again from the raw forecast. If the wording changes in the contract, change that file too.
+- The Ask rules and 33 example answers are in `data/api-examples/`. `tests/backend/ask_truth.py` works out every expected sentence again from the raw forecast. If the wording changes in the contract, change that file too.
 - The ask-tester ran two rounds with 374 questions, and the reviewer checked the phase once. The fixes after that were checked by the main session, not by the reviewer again.
 - Ask matches words and does not understand meaning. Some figures of speech still get a wind answer, and some fair questions are not understood. It has no Ollama option yet, which the plan lists as optional.
 - Small difference left alone. For a wind just over the too windy line, the site list says "over 27 mph" and Ask says "about 27 mph".
@@ -43,3 +43,4 @@ Current phase: 5
 - Known and left for polish. With that layer on, the Highlands look crowded until you zoom in. Where a forecast mark covers a small mark, a tap opens the forecast.
 - Ask also answers questions about the app, such as what can I ask, and says plainly that rain, waves and other kinds of power are not covered. The fixed sentences are in `backend/about.py`. They are used only when the question was not understood as a wind question, so they never replace a forecast answer.
 - Still not understood, and fine to add later. Who made this, how often it updates, and how many wind farms there are.
+- The ask-tester asked 267 more questions after that change. The wrong answers it found were fixed and checked by the main session. "Where did the forecast come from" and "can I ask about wind" still get odd answers.
